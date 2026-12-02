@@ -82,6 +82,10 @@ body.cwfix #rwh{display:none!important}
 .dh.tod{color:#fff;background:var(--acc)}
 .dh.tod .d{color:#fff}
 .dh.we{color:#a06a2c}
+.dh .hol{font-size:11px;color:#c0392b;font-weight:600;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh.hd2{background:#fdecec}
+.dh.tod .hol{color:#ffd6d6}
+.dh.tod.hd2{background:var(--acc)}
 .dh.tod.we{color:#fff}
 .adrow{display:grid;grid-template-columns:var(--gw) 1fr;border-bottom:1px solid var(--line);min-height:22px}
 .adrow .gl{font-size:10px;color:var(--mute);padding:4px 6px 0 0;text-align:right}
@@ -682,7 +686,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.11.26-97';
+var APP_VERSION='2026.11.27-98';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -732,7 +736,7 @@ var uid=function(){return 'e'+Date.now().toString(36)+Math.random().toString(36)
 
 /* ---------- display prefs ---------- */
 var LSP='mycal_pref_v1';
-var PREF=(function(){var d={showTime:true,fs:12,cw:0,fw:3,fc:'#1f4bff',catOpen:1,rw:236,sideOpen:1};try{var u=JSON.parse(localStorage.getItem(LSP)||'null');if(u){if(typeof u.showTime==='boolean')d.showTime=u.showTime;if(u.fs>=9&&u.fs<=24)d.fs=+u.fs;if(u.cw>=60&&u.cw<=480)d.cw=+u.cw;if(u.fw>=1&&u.fw<=12)d.fw=+u.fw;if(/^#[0-9a-f]{6}$/i.test(u.fc||''))d.fc=u.fc;if(u.catOpen===0||u.catOpen===1)d.catOpen=u.catOpen;if(u.rw>=200&&u.rw<=700)d.rw=+u.rw;if(u.sideOpen===0||u.sideOpen===1)d.sideOpen=u.sideOpen}}catch(e){}return d})();
+var PREF=(function(){var d={showTime:true,hol:true,fs:12,cw:0,fw:3,fc:'#1f4bff',catOpen:1,rw:236,sideOpen:1};try{var u=JSON.parse(localStorage.getItem(LSP)||'null');if(u){if(typeof u.showTime==='boolean')d.showTime=u.showTime;if(typeof u.hol==='boolean')d.hol=u.hol;if(u.fs>=9&&u.fs<=24)d.fs=+u.fs;if(u.cw>=60&&u.cw<=480)d.cw=+u.cw;if(u.fw>=1&&u.fw<=12)d.fw=+u.fw;if(/^#[0-9a-f]{6}$/i.test(u.fc||''))d.fc=u.fc;if(u.catOpen===0||u.catOpen===1)d.catOpen=u.catOpen;if(u.rw>=200&&u.rw<=700)d.rw=+u.rw;if(u.sideOpen===0||u.sideOpen===1)d.sideOpen=u.sideOpen}}catch(e){}return d})();
 function savePref(){try{localStorage.setItem(LSP,JSON.stringify(PREF))}catch(e){}}
 function CWE(){return(PREF.cw&&innerWidth>=900)?PREF.cw:0}/* 手機忽略固定欄寬，避免頁面比螢幕寬而左右晃動 */
 function colsTpl(){return CWE()?'repeat('+V.n+','+CWE()+'px)':'repeat('+V.n+',1fr)'}
@@ -869,7 +873,7 @@ function renderHead(){
   $('#dhs').style.gridTemplateColumns=colsTpl();$('#dhs').style.width=colsW();
   $('#dhs').innerHTML=visDates().map(function(d,i){
     var p=parseD(d),w=p.getDay();
-    return '<div class="dh'+(d===t?' tod':'')+((w===0||w===6)?' we':'')+((w===1&&i>0)?' wk':'')+'"><span class="d">'+(p.getDate()===1?(p.getMonth()+1)+'/':'')+p.getDate()+'</span><span>週'+WD[w]+'</span></div>';
+    return '<div class="dh'+(d===t?' tod':'')+(holOf(d)?' hd2':'')+((w===0||w===6)?' we':'')+((w===1&&i>0)?' wk':'')+'"><span class="d">'+(p.getDate()===1?(p.getMonth()+1)+'/':'')+p.getDate()+'</span><span>週'+WD[w]+'</span>'+(holOf(d)?'<span class="hol">'+esc(holOf(d))+'</span>':'')+'</div>';
   }).join('')+'<div class="cwh" id="cwh" title="左右拖曳調整日欄寬度，雙擊還原自動"></div>';
   $('#ads').style.gridTemplateColumns=colsTpl();$('#ads').style.width=colsW();
   $('#ads').innerHTML=visDates().map(function(d,i){
@@ -945,9 +949,26 @@ function fit(){
   if(window.matchMedia('(max-width:899px)').matches)UNIT=60;/* 手機：固定每小時高度，只有時間格可上下滑 */
   calcY();
 }
+
+/* 台灣國定假日：執行時從公開資料抓（ruyut/TaiwanCalendar），快取在本機，不寫進事件、不同步 */
+var HOL={},LSH='mycal_hol_v1';
+function holLoad(){
+  var c=null;try{c=JSON.parse(localStorage.getItem(LSH)||'null')}catch(x){}
+  c=c||{ts:0,y:{}};HOL={};
+  Object.keys(c.y).forEach(function(y){Object.assign(HOL,c.y[y])});
+  var yr=new Date().getFullYear(),need=[yr,yr+1].filter(function(y){return !c.y[y]||Date.now()-c.ts>30*864e5});
+  need.forEach(function(y){
+    fetch('https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/'+y+'.json').then(function(r){return r.ok?r.json():Promise.reject()}).then(function(a){
+      var m={};a.forEach(function(x){if(x.isHoliday&&x.description){var d=String(x.date);m[d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8)]=x.description}});
+      c.y[y]=m;c.ts=Date.now();try{localStorage.setItem(LSH,JSON.stringify(c))}catch(x){}
+      Object.assign(HOL,m);renderAll();
+    }).catch(function(){});
+  });
+}
+function holOf(d){return PREF.hol?(HOL[d]||''):''}
 function cdBadge(days){
   var c=days>=15?'g':(days>=8?'o':'r');
-  return '<span class="cd '+c+'">'+(days===0?'今天':'倒數 '+days+' 天')+'</span>';
+  return '<span class="cd '+c+'">'+(days===0?'今天':'倒數 '+(days>=7?Math.floor(days/7)+' 週'+(days%7?' '+days%7+' 天':''):days+' 天'))+'</span>';
 }
 function reminders(){
   var t=todayS();
@@ -1875,6 +1896,7 @@ $('#btnSet').onclick=function(){
   dlg.classList.remove('wide');
   dlg.innerHTML='<div class="dl"><h2>設定</h2>'+
   '<div class="fr"><label class="l">顯示時間</label><label class="sw"><input type="checkbox" id="s_tm"'+(PREF.showTime?' checked':'')+'> 事件方塊上顯示時間</label></div>'+
+  '<div class="fr"><label class="l">台灣假日</label><label class="sw"><input type="checkbox" id="s_hol"'+(PREF.hol?' checked':'')+'> 在日期上標示國定假日（需連網）</label></div>'+
   '<div class="fr"><label class="l">分類標籤</label><button class="btn" id="s_cats">編輯顏色與名稱…</button></div>'+
   '<div class="fr"><label class="l">日欄寬度</label><div class="fsrow"><label class="sw"><input type="checkbox" id="s_ca"'+(PREF.cw?'':' checked')+'> 自動填滿</label><input type="range" id="s_cw" min="60" max="480" step="10" value="'+(PREF.cw||200)+'"'+(PREF.cw?'':' disabled')+'><b id="s_cwv">'+(PREF.cw||'自動')+'</b></div></div>'+
   '<div class="fr"><label class="l">字體大小</label><div class="fsrow"><button class="btn ico" id="s_fm">－</button><input type="range" id="s_fs" min="9" max="24" step="1" value="'+PREF.fs+'"><button class="btn ico" id="s_fp">＋</button><b id="s_fsv">'+PREF.fs+'</b>px</div></div>'+
@@ -1888,6 +1910,7 @@ $('#btnSet').onclick=function(){
   q('#s_ca').onchange=function(){if(this.checked){q('#s_cw').disabled=true;cwSet(0)}else{q('#s_cw').disabled=false;var cc=document.querySelector('.cols');var w=cc?Math.round(cc.getBoundingClientRect().width/V.n):200;q('#s_cw').value=clamp(w,60,480);cwSet(+q('#s_cw').value)}};
   q('#s_cw').oninput=function(){cwSet(+this.value)};
   q('#s_cats').onclick=function(){dlg.close();openCats()};
+  q('#s_hol').onchange=function(){PREF.hol=this.checked;savePref();renderAll()};
   q('#s_tm').onchange=function(){PREF.showTime=this.checked;savePref();applyPref()};
   var fsSet=function(v){v=clamp(v,9,24);PREF.fs=v;q('#s_fs').value=v;q('#s_fsv').textContent=v;savePref();applyPref();renderGrid()};
   q('#s_fs').oninput=function(){fsSet(+this.value)};
@@ -1943,6 +1966,7 @@ var _fm=setFrameMode;setFrameMode=function(on){if(on&&roBlock())return;return _f
 (function(){var f=$('#btnBatch').onclick;$('#btnBatch').onclick=function(){if(roBlock())return;return f.apply(this,arguments)}})();
 $('#ro_over').onclick=function(){LOCK.over=true;setLock(false);toast('已開啟離線編輯：恢復連線後同步，可能覆蓋雲端較新的資料')};
 $('#ro_retry').onclick=function(){pull()};
+holLoad();
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='f_rmc'){var r=document.getElementById('f_rmr');if(r)r.hidden=!e.target.checked}});
 $('#bUndo').onclick=function(){if(LOCK.on){roBlock();return}undoGo(-1)};
 $('#bRedo').onclick=function(){if(LOCK.on){roBlock();return}undoGo(1)};
