@@ -642,6 +642,20 @@ html,body{overflow:hidden;overscroll-behavior:none}
   #sleep .t1{font-size:11px}
   #cal,.top,#main{max-width:100vw}
 }
+.pkyr{display:flex;align-items:center;gap:8px;padding:7px 4px;margin-top:6px;border-bottom:1px solid var(--line2);cursor:pointer;user-select:none}
+.pkyr .ar{width:14px;color:var(--mute)}
+.pkyr b{font-size:14px}
+.pkyr:hover{background:#f6f8fa}
+.slothint{position:absolute;left:1px;right:2px;background:rgba(15,118,110,.10);border:1px dashed var(--acc);border-radius:6px;pointer-events:none;z-index:3}
+
+/* 並排事件的寬度分隔線 */
+.ovh{position:absolute;width:12px;margin-left:-6px;cursor:col-resize;z-index:6;touch-action:none}
+.ovh::after{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;border-radius:1px;background:var(--acc);opacity:0;transition:opacity .15s}
+.ovh:hover::after{opacity:.85}
+@media (pointer:coarse){.ovh::after{opacity:.35}}
+.pkst{font-size:12px;line-height:1.5;color:#33404d;background:#f1f6f5;border-radius:8px;padding:6px 10px;margin:6px 0}
+.pkst b{color:var(--acc);font-size:13px}
+.pkyr .pkt{margin-left:auto;font-weight:700;color:var(--acc);font-size:13px}
 </style>
 </head>
 <body>
@@ -686,7 +700,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.11.27-98';
+var APP_VERSION='2026.12.02-102';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -890,21 +904,40 @@ function layoutDay(items){
     cur.push(it);ce=Math.max(ce,it.end);
   });
   if(cur.length)groups.push(cur);
-  groups.forEach(function(g){
-    var cols=[];
+  return groups.map(function(g){
+    var cols=[],colItems=[];
     g.forEach(function(it){
       var i=cols.findIndex(function(end){return end<=it.start});
-      if(i<0){i=cols.length;cols.push(0)}
-      cols[i]=it.end;it.col=i;
+      if(i<0){i=cols.length;cols.push(0);colItems.push([])}
+      cols[i]=it.end;it.col=i;colItems[i].push(it);
     });
     g.forEach(function(it){it.cols=cols.length});
+    /* 並排事件的寬度比例：每一欄的權重＝該欄事件的 e.w（預設 1），可拖曳分隔線調整 */
+    var ws=colItems.map(function(ci){return Math.max.apply(null,ci.map(function(it){return it.e.w>0?it.e.w:1}))});
+    var tot=ws.reduce(function(a,b){return a+b},0),acc=0,xs=[];
+    ws.forEach(function(w){xs.push(acc/tot*100);acc+=w});
+    g.forEach(function(it){it.x0=xs[it.col];it.wd=ws[it.col]/tot*100});
+    return {items:g,colItems:colItems,ws:ws,xs:xs,top:Math.min.apply(null,g.map(function(i){return i.start})),bot:Math.max.apply(null,g.map(function(i){return i.end}))};
   });
+}
+function dayItems(d){
+  return occ(d).filter(function(o){return !o.e.allDay}).map(function(o){
+    var s=clamp(o.e.start,T0,T1-15),e=clamp(Math.max(o.e.end,o.e.start+15),s+15,T1);
+    return {e:o.e,start:s,end:e};
+  });
+}
+function ovHtml(groups,date){
+  var h='';
+  groups.forEach(function(g,gi){
+    for(var b=1;b<g.xs.length;b++)h+='<div class="ovh" data-date="'+date+'" data-g="'+gi+'" data-b="'+b+'" title="左右拖曳調整寬度，雙擊還原" style="left:calc('+g.xs[b]+'% - 1px);top:'+(Y(g.top)+1)+'px;height:'+Math.max(Y(g.bot)-Y(g.top)-2,16)+'px"></div>';
+  });
+  return h;
 }
 function evHtml(it,date){
   var o=it.e,top=Y(it.start)+1,h=Math.max(Y(it.end)-Y(it.start)-2,16),w=100/it.cols;
   var sm=h<(PREF.fs*2.4+3);
   var tk='';for(var k=Math.floor(it.start/60)+1;k*60<it.end;k++){if(k*60>it.start)tk+='<i class="tk" style="top:'+(Y(k*60)-Y(it.start)-1)+'px"></i>'}
-  return '<div class="ev cat-'+o.cat+(sm?' sm':'')+(effIcon(o)?' hasic':'')+((o.rdays&&o.rdays.length)?' rep':'')+'" data-id="'+o.id+'" data-date="'+date+'" style="top:'+top+'px;height:'+h+'px;left:calc('+(it.col*w)+'% + 1px);width:calc('+w+'% - 3px)">'+
+  return '<div class="ev cat-'+o.cat+(sm?' sm':'')+(effIcon(o)?' hasic':'')+((o.rdays&&o.rdays.length)?' rep':'')+'" data-id="'+o.id+'" data-date="'+date+'" style="top:'+top+'px;height:'+h+'px;left:calc('+(it.x0!=null?it.x0:it.col*w)+'% + 1px);width:calc('+(it.wd!=null?it.wd:w)+'% - 3px)">'+
     tk+'<div class="rz rt"></div>'+icoOf(o)+'<div class="ti">'+esc(o.title)+'</div><div class="tm"><span class="tt">'+mm2s(o.start)+'–'+mm2s(o.end)+'</span>'+evTag(o)+'</div><div class="rz rb"></div></div>';
 }
 function brkHtml(dates,lab){
@@ -928,14 +961,10 @@ function renderGrid(){
   gut+='<div class="sep" style="top:'+th+'px"></div>';
   var now=new Date(),nm=now.getHours()*60+now.getMinutes();
   var cols=dates.map(function(d,di){
-    var items=occ(d).filter(function(o){return !o.e.allDay}).map(function(o){
-      var s=clamp(o.e.start,T0,T1-15),e=clamp(Math.max(o.e.end,o.e.start+15),s+15,T1);
-      return {e:o.e,start:s,end:e};
-    });
-    layoutDay(items);
+    var items=dayItems(d),grps=layoutDay(items);
     var w=parseD(d).getDay();
     var nl=(d===t&&nm>=T0&&nm<=T1)?'<div class="now" style="top:'+Y(nm)+'px"></div>':'';
-    return '<div class="col'+((w===0||w===6)?' we':'')+(d===t?' tod':'')+((w===1&&di>0)?' wk':'')+'" data-date="'+d+'" style="height:'+th+'px">'+items.map(function(it){return evHtml(it,d)}).join('')+nl+'</div>';
+    return '<div class="col'+((w===0||w===6)?' we':'')+(d===t?' tod':'')+((w===1&&di>0)?' wk':'')+'" data-date="'+d+'" style="height:'+th+'px">'+items.map(function(it){return evHtml(it,d)}).join('')+ovHtml(grps,d)+nl+'</div>';
   }).join('');
   $('#grid').innerHTML='<div class="gut" style="height:'+th+'px">'+gut+'</div><div class="cols" style="grid-template-columns:'+colsTpl()+(colsW()?';width:'+colsW():'')+'">'+cols+brkHtml(dates)+hlinesHtml()+brkHtml(dates,1)+sepAll+framesHtml()+'</div>';
   if(Q)mountQuick();
@@ -1015,11 +1044,38 @@ function elBadge(x){
   return '<span class="cd g">已過 '+ymdSpan(new Date(x.en),n)+'</span>';
 }
 function packInfo(p){
-  var n=Date.now(),list=S.events.filter(function(x){return x.pack===p.id}).sort(function(a,b){return a.date.localeCompare(b.date)||a.start-b.start});
-  var past=list.filter(function(x){return endDate(x).getTime()<=n}).length;
-  var next=list.find(function(x){return endDate(x).getTime()>n});
-  return {list:list,past:past,next:next};
+  var n=Date.now(),cy=new Date().getFullYear();
+  var list=S.events.filter(function(x){return x.pack===p.id}).sort(function(a,b){return a.date.localeCompare(b.date)||a.start-b.start});
+  var yrs=[];list.forEach(function(x){var y=+x.date.slice(0,4);if(yrs.indexOf(y)<0)yrs.push(y)});yrs.sort();
+  /* 事件包一年一輪：進度只算「今年」；今年沒有就看最近的未來年份；過去年份自動歸為舊的 */
+  var ay=yrs.indexOf(cy)>=0?cy:(yrs.filter(function(y){return y>cy})[0]||0);
+  var cur=list.filter(function(x){return +x.date.slice(0,4)===ay});
+  var past=cur.filter(function(x){return endDate(x).getTime()<=n}).length;
+  var next=cur.find(function(x){return endDate(x).getTime()>n});
+  return {list:list,cur:cur,ay:ay,cy:cy,yrs:yrs,old:list.length-cur.length,past:past,next:next,tm:packTime(list)};
 }
+function fmtDur(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return (h?h+' 小時':'')+(r?(h?' ':'')+r+' 分':'')||'0 分'}
+/* 事件包投入時間：每年把「有時間」的場次加總；同一天時間重疊（或完全重複）的部分只算一次；全天事件不計時 */
+function packTime(list){
+  var by={},now=new Date(),td=ymd(now),nm=now.getHours()*60+now.getMinutes();
+  list.forEach(function(x){
+    var y=+x.date.slice(0,4),o=by[y]=by[y]||{iv:{},n:0,ad:0,raw:0};
+    if(x.allDay){o.ad++;return}
+    var len=Math.max(0,x.end-x.start);if(!len)return;
+    o.n++;o.raw+=len;(o.iv[x.date]=o.iv[x.date]||[]).push([x.start,x.end]);
+  });
+  Object.keys(by).forEach(function(y){
+    var o=by[y],tot=0,past=0;
+    Object.keys(o.iv).forEach(function(d){
+      var a=o.iv[d].sort(function(p,q){return p[0]-q[0]}),mg=[];
+      a.forEach(function(v){var c=mg[mg.length-1];if(c&&v[0]<=c[1])c[1]=Math.max(c[1],v[1]);else mg.push([v[0],v[1]])});
+      mg.forEach(function(v){var l=v[1]-v[0];tot+=l;if(d<td)past+=l;else if(d===td)past+=clamp(nm-v[0],0,l)});
+    });
+    o.mins=tot;o.past=past;o.dup=o.raw-tot;
+  });
+  return by;
+}
+function packNote(i){return i.cur.length?'':(i.old?'今年還沒有時間點（舊的 '+i.old+' 個已收起）':'還沒有時間點')}
 function renderSide(){
   var act=activeReminders(),all=reminders();
   var later=all.filter(function(x){return x.days>x.e.remind*7}).slice(0,6);
@@ -1056,8 +1112,8 @@ function renderSide(){
   h+='<div class="sec pk-l"><h3>事件包 <button class="btn" data-newpack="1" style="padding:2px 8px;font-size:12px">＋ 新增</button></h3>';
   if(!pks.length)h+='<div class="empty">一件事有好幾個時間點（練團、自主練習…）就建一個事件包，進度會顯示在這裡。</div>';
   pks.forEach(function(x){
-    var t=x.i.list.length,nx=x.i.next;
-    h+='<div class="pkc cat-'+catId(x.p.cat)+'" data-pack="'+x.p.id+'"><div class="ti">'+esc(x.p.name)+'</div><div class="dt">'+(t?'已完成 '+x.i.past+'／'+t+(nx?'　下一次 '+md(nx.date)+(nx.allDay?'':' '+mm2s(nx.start)):'　全部結束'):'還沒有時間點')+'</div>'+(t?'<div class="pkbar"><i style="width:'+Math.round(x.i.past/t*100)+'%"></i></div>':'')+'</div>';
+    var t=x.i.cur.length,nx=x.i.next;
+    h+='<div class="pkc cat-'+catId(x.p.cat)+'" data-pack="'+x.p.id+'"><div class="ti">'+esc(x.p.name)+'</div><div class="dt">'+(t?(x.i.ay&&x.i.ay!==x.i.cy?x.i.ay+' 年　':'')+'已完成 '+x.i.past+'／'+t+(nx?'　下一次 '+md(nx.date)+(nx.allDay?'':' '+mm2s(nx.start)):'　全部結束'):packNote(x.i))+'</div>'+(t?'<div class="pkbar"><i style="width:'+Math.round(x.i.past/t*100)+'%"></i></div>':'')+((x.i.tm[x.i.ay]&&x.i.tm[x.i.ay].n)?'<div class="dt">投入 '+fmtDur(x.i.tm[x.i.ay].mins)+'（已 '+fmtDur(x.i.tm[x.i.ay].past)+'）</div>':'')+'</div>';
   });
   h+='</div>';
   var pend=pendingStar();
@@ -1080,8 +1136,8 @@ function renderSide(){
   var rh='<h3 style="margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center">事件包 <button class="btn" data-newpack="1" style="padding:2px 8px;font-size:12px">＋ 新增</button></h3>';
   if(!pks.length)rh+='<div class="empty">一件事有好幾個時間點（練團、自主練習…）就建一個事件包，會在這裡預覽進度與接下來的時間點。</div>';
   pks.forEach(function(x){
-    var l=x.i.list,t=l.length,nowMs=Date.now(),up=l.filter(function(z){return endDate(z).getTime()>nowMs}),pastN=t-up.length;
-    rh+='<div class="pkc cat-'+catId(x.p.cat)+'" data-pack="'+x.p.id+'"><div class="ti">'+esc(x.p.name)+'</div><div class="dt">'+(t?'已完成 '+x.i.past+'／'+t+(up.length?'':'　全部結束'):'還沒有時間點')+'</div>'+(t?'<div class="pkbar"><i style="width:'+Math.round(x.i.past/t*100)+'%"></i></div>':'')+
+    var l=x.i.cur,t=l.length,nowMs=Date.now(),up=l.filter(function(z){return endDate(z).getTime()>nowMs}),pastN=t-up.length;
+    rh+='<div class="pkc cat-'+catId(x.p.cat)+'" data-pack="'+x.p.id+'"><div class="ti">'+esc(x.p.name)+'</div><div class="dt">'+(t?(x.i.ay&&x.i.ay!==x.i.cy?x.i.ay+' 年　':'')+'已完成 '+x.i.past+'／'+t+(up.length?'':'　全部結束'):packNote(x.i))+'</div>'+(t?'<div class="pkbar"><i style="width:'+Math.round(x.i.past/t*100)+'%"></i></div>':'')+
       up.slice(0,6).map(function(z){return '<div class="pkp"><span class="d">'+md(z.date).split(' ')[0]+(z.allDay?'':' '+mm2s(z.start))+'</span><span class="t">'+esc(z.title)+'</span>'+cdBadge(diffDays(z.date,todayS()))+'</div>'}).join('')+
       (up.length>6?'<div class="dt">…還有 '+(up.length-6)+' 個</div>':'')+(pastN&&up.length?'<div class="dt">已過 '+pastN+' 個</div>':'')+'</div>';
   });
@@ -1177,6 +1233,7 @@ scroller.addEventListener('pointerdown',function(e){
   if(e.target.closest('.qblock')||e.target.closest('.editing'))return;
   if(LOCK.on&&e.target.closest('.ev,.col,.rz'))return;
   if(e.button>0||D)return;
+  var ovh=e.target.closest('.ovh');if(ovh&&e.button===0&&!D&&!V.frameMode){startOv(e,ovh);return}
   if(Q){commitQuick();return}
   var evEl=e.target.closest('.ev'),rz=e.target.closest('.rz'),col=e.target.closest('.col');
   var touch=e.pointerType==='touch';
@@ -1278,7 +1335,12 @@ function endDrag(e,cancel){
   if(!d.started){
     if(d.dead)return;
     if((d.kind==='move'||d.kind==='rb'||d.kind==='rt')&&d.el){tapEvent(d.id,d.date)}
-    else if(d.kind==='blank'){var hs=clamp(Math.floor(d.s0/30)*30,T0,T1-60);openQuick(d.date,hs,hs+60)}
+    else if(d.kind==='blank'){
+      /* 防誤觸：點第一下只提示該時段，450ms 內在同一天再點第二下才開始輸入新事件 */
+      var hs=clamp(Math.floor(d.s0/30)*30,T0,T1-60),nw=Date.now();
+      if(BT.d===d.date&&Math.abs(BT.m-hs)<=60&&nw-BT.t<450){BT.t=0;openQuick(d.date,hs,hs+60)}
+      else{BT={d:d.date,m:hs,t:nw};flashSlot(d.date,hs)}
+    }
     return;
   }
   if(d.kind==='pan'){
@@ -1419,6 +1481,38 @@ function startInline(id,date){
   }
   el.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.shiftKey){e.preventDefault();document.execCommand('insertLineBreak')}else if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape'){e.preventDefault();finish(false)}});
   el.addEventListener('blur',function(){finish(true)});
+}
+var OV=null;
+function ovGroup(date,gi){return layoutDay(dayItems(date))[gi]}
+function startOv(e,el){
+  var g=ovGroup(el.dataset.date,+el.dataset.g);if(!g)return;
+  var r=el.closest('.col').getBoundingClientRect();
+  OV={pid:e.pointerId,b:+el.dataset.b,g:g,left:r.left,w:r.width,gi:+el.dataset.g,date:el.dataset.date};
+  try{scroller.setPointerCapture(e.pointerId)}catch(x){}
+  e.preventDefault();e.stopPropagation();
+}
+window.addEventListener('pointermove',function(e){
+  if(!OV||e.pointerId!==OV.pid)return;
+  var g=OV.g,b=OV.b,T=g.ws.reduce(function(a,c){return a+c},0);
+  var A=g.ws.slice(0,b-1).reduce(function(a,c){return a+c},0)/T,C=(A*T+g.ws[b-1]+g.ws[b])/T;
+  var mn=Math.min(0.1,(C-A)/3),f=clamp((e.clientX-OV.left)/OV.w,A+mn,C-mn);
+  var w1=(f-A)*T,w2=(C-f)*T;
+  g.colItems[b-1].forEach(function(it){it.e.w=w1});g.colItems[b].forEach(function(it){it.e.w=w2});
+  renderGrid();
+});
+window.addEventListener('pointerup',function(e){if(OV&&e.pointerId===OV.pid){OV=null;save();renderGrid()}});
+window.addEventListener('pointercancel',function(){if(OV){OV=null;save();renderGrid()}});
+scroller.addEventListener('dblclick',function(e){
+  var h=document.elementFromPoint(e.clientX,e.clientY);h=h&&h.closest('.ovh');if(!h)return;
+  var g=ovGroup(h.dataset.date,+h.dataset.g);if(!g)return;
+  g.items.forEach(function(it){delete it.e.w});save();renderGrid();
+});
+var BT={d:'',m:0,t:0};
+function flashSlot(date,hs){
+  var col=document.querySelector('.col[data-date="'+date+'"]');if(!col)return;
+  var el=document.createElement('div');el.className='slothint';
+  el.style.top=Y(hs)+'px';el.style.height=Math.max(Y(hs+60)-Y(hs)-1,18)+'px';col.appendChild(el);
+  setTimeout(function(){el.remove()},450);
 }
 /* quick add */
 function openQuick(date,a,b){
@@ -1838,16 +1932,29 @@ function openPack(id){
   if(!p)return;
   dlg.classList.remove('wide');
   function pushPack(){if(isNew){isNew=false;S.packs.push(p)}}
+  var yo={};function isOpenYr(y){return y in yo?yo[y]:y>=new Date().getFullYear()}
   function draw(){
-    var inf=packInfo(p),n=Date.now();
+    var inf=packInfo(p),n=Date.now(),cy=inf.cy;
+    var isPast=function(x){return endDate(x).getTime()<=n};
+    var statHtml=function(y){var o=inf.tm[y];if(!o||(!o.n&&!o.ad))return '';
+      return '<div class="pkst">'+(o.n?y+' 年投入 <b>'+fmtDur(o.mins)+'</b>（已過 '+fmtDur(o.past)+'；共 '+o.n+' 個場次）'+(o.dup>0?'<br>重疊／重複的 '+fmtDur(o.dup)+' 已扣除，只算一次':''):'這年沒有排時段的場次')+(o.ad?'<br>全天事件 '+o.ad+' 個不計時數':'')+'</div>'};
+    var tmTxt=function(y){var o=inf.tm[y];return o&&o.n?fmtDur(o.mins):''};
+    var multi=inf.yrs.length>1||(inf.yrs.length===1&&inf.yrs[0]<cy);
+    var rowHtml=function(x){var past=isPast(x);
+      return '<div class="pkrow'+(past?' past':'')+'" data-pe="'+x.id+'"><span class="d">'+md(x.date)+'</span><span class="t">'+(x.allDay?'全天 ':mm2s(x.start)+'–'+mm2s(x.end)+' ')+esc(x.title)+'</span>'+(past?'<span class="hint">已過</span>':'')+'<button class="x" data-pdel="'+x.id+'" title="刪除這一次">✕</button></div>';};
+    var listHtml;
+    if(!inf.list.length)listHtml='<div class="empty">還沒有時間點。在下面貼上就會一次加入。</div>';
+    else if(!multi)listHtml=statHtml(inf.yrs[0])+inf.list.map(rowHtml).join('');
+    else listHtml=inf.yrs.map(function(y){
+      var g=inf.list.filter(function(x){return +x.date.slice(0,4)===y}),gp=g.filter(isPast).length,op=isOpenYr(y);
+      return '<div class="pkyr" data-yr="'+y+'" title="點一下展開／收起"><span class="ar">'+(op?'▾':'▸')+'</span><b>'+y+'</b><span class="hint">'+g.length+' 個，已過 '+gp+' 個'+(op?'':'　點一下展開')+'</span><span class="pkt">'+tmTxt(y)+'</span></div>'+(op?statHtml(y)+g.map(rowHtml).join(''):'');
+    }).join('');
+    var totPast=inf.list.filter(isPast).length;
     dlg.innerHTML='<div class="dl"><h2>'+(isNew?'新增事件包':'事件包')+'</h2>'+
     '<div class="fr"><label class="l">名稱</label><input type="text" class="fl" id="pk_n" value="'+esc(p.name)+'" placeholder="例：聖誕特會"></div>'+
     '<div class="fr"><label class="l">分類</label>'+Object.keys(CATS).map(function(k){return '<label class="opt cat-'+k+'"><input type="radio" name="pkc" value="'+k+'"'+(catId(p.cat)===k?' checked':'')+'>'+CATS[k]+'</label>'}).join('')+'</div>'+
-    '<div class="fr" style="margin-bottom:2px"><label class="l">時間點</label><span class="hint">'+inf.list.length+' 個，已過 '+inf.past+' 個（點一列可編輯，✕ 刪除這一次）</span></div>'+
-    (inf.list.map(function(x){
-      var past=endDate(x).getTime()<=n;
-      return '<div class="pkrow'+(past?' past':'')+'" data-pe="'+x.id+'"><span class="d">'+md(x.date)+'</span><span class="t">'+(x.allDay?'全天 ':mm2s(x.start)+'–'+mm2s(x.end)+' ')+esc(x.title)+'</span>'+(past?'<span class="hint">已過</span>':'')+'<button class="x" data-pdel="'+x.id+'" title="刪除這一次">✕</button></div>';
-    }).join('')||'<div class="empty">還沒有時間點。在下面貼上就會一次加入。</div>')+
+    '<div class="fr" style="margin-bottom:2px"><label class="l">時間點</label><span class="hint">'+inf.list.length+' 個，已過 '+totPast+' 個（點一列可編輯，✕ 刪除這一次）'+'</span></div>'+
+    listHtml+
     '<div style="margin-top:10px"><textarea id="pk_b" rows="3" placeholder="一次貼上多個時間點，用「；」或換行分開。例：11/18 19:00-21:00 練團；11/25 19:00-21:00 練團；12/2 20:00-21:00 自主練習"></textarea></div>'+
     '<div class="hint">格式同「批量輸入」。有寫時間才會排進時段，沒寫時間就是全天事件；沒寫標題就用事件包名稱。</div>'+
     '<div class="acts">'+(isNew?'':'<button class="btn danger" id="pk_keep">刪除事件包</button><button class="btn danger" id="pk_all">連事件一起刪</button>')+'<span class="sp" style="flex:1"></span><button class="btn" id="pk_add">加入時間點</button><button class="btn pri" id="pk_x">完成</button></div></div>';
@@ -1861,6 +1968,8 @@ function openPack(id){
   };
   dlg.onclick=function(e){
     if(e.target===dlg){dlg.close();return}
+    var yh=e.target.closest('[data-yr]');
+    if(yh){var yy=+yh.dataset.yr;yo[yy]=!isOpenYr(yy);draw();return}
     var x=e.target.closest('[data-pdel]');
     if(x){var did=x.dataset.pdel;S.events=S.events.filter(function(z){return z.id!==did});save();draw();renderAll();return}
     var r=e.target.closest('[data-pe]');
