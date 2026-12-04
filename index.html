@@ -684,6 +684,32 @@ html,body{overflow:hidden;overscroll-behavior:none}
 #range .car{color:#666;display:inline-flex}
 #today{font-weight:700}
 #mpop{position:fixed;z-index:60;width:256px;background:#f3f3f3;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(10,20,40,.25);padding:10px}
+
+/* 迷你月曆週框：直角、四邊連續（用一個疊層方框，不靠各格自己的邊） */
+.mg{position:relative}
+.mg .w{height:20px;line-height:20px;padding:0}
+.mg .c{height:30px;line-height:30px;border-radius:0}
+.mg .band{position:absolute;height:30px;box-sizing:border-box;border:1.5px solid var(--acc);background:var(--accbg);border-radius:0;pointer-events:none;z-index:0}
+.mg .c{position:relative;z-index:1}
+.mg .c.v,.mg .c.v.vs,.mg .c.v.ve,.mg .c.v.vs.ve,.mg .c.v.t{background:transparent!important;box-shadow:none!important;border-radius:0!important}
+.mg .c.v:hover{background:rgba(14,114,196,.22)!important}
+
+/* 側欄收合鈕：Outlook 風格的「面板＋箭頭」圖示，放在側欄標題列最右邊 */
+.sidetop{display:flex;justify-content:flex-end;margin:-4px -2px 4px 0}
+.sidecol{padding:5px 7px;border-radius:8px;color:#555}
+.sidecol svg{width:22px;height:22px;stroke-width:1.7}
+
+/* 今天的圓小一點，留點呼吸空間；整週反灰長條 */
+.mg .c.t::before{width:22px;height:22px;margin:-11px 0 0 -11px}
+.mg .c:hover{background:transparent!important}
+.mg .hov{position:absolute;left:0;width:100%;height:30px;box-sizing:border-box;border-radius:6px;background:rgba(0,0,0,.075);pointer-events:none;z-index:0}
+
+/* 展開／收合鈕：兩種狀態下大小、高度完全相同（頂端同高、都是 36×36、圖示 22px） */
+.sidetop{margin:-4px -2px 4px 0}
+.sidecol{width:36px;height:36px;padding:0;justify-content:center;align-items:center}
+.sidecol svg{width:22px;height:22px}
+#rail .rb.ex{margin-top:-4px}
+#rail .rb.ex svg{width:22px;height:22px;stroke-width:1.7}
 </style>
 </head>
 <body>
@@ -728,7 +754,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.02-105';
+var APP_VERSION='2026.12.02-112';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -794,7 +820,7 @@ function applyCols(){
 function alignTop(){
   var top=document.querySelector('.top');if(!top)return;
   top.style.paddingRight='';
-  var pv=document.getElementById('prev'),cal=document.getElementById('cal');
+  var pv=document.getElementById('today'),cal=document.getElementById('cal');document.getElementById('prev').style.marginLeft='';
   if(pv){pv.style.marginLeft='';if(innerWidth>=900&&cal){var dx=cal.getBoundingClientRect().left-pv.getBoundingClientRect().left;if(dx>0.5)pv.style.marginLeft=dx+'px'}}
   if(innerWidth<900||V.n<7)return;
   var wk=document.querySelector('#dhs .dh.wk');if(!wk)return;
@@ -1117,16 +1143,35 @@ var ARW_DN='<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 
 /* 迷你月曆：目前顯示的那幾天畫成一整條框（跨週時每週各一條），今天是實心圓 */
 function miniMonth(ref){
   var d0=parseD(ref),y=d0.getFullYear(),m=d0.getMonth(),lead=(new Date(y,m,1).getDay()+6)%7;
-  var t=todayS(),vis=visDates(),cells='',at=function(i){return ymd(new Date(y,m,1-lead+i))};
+  var t=todayS(),vis=visDates().slice(0,7),cells='',bands='',at=function(i){return ymd(new Date(y,m,1-lead+i))}; /* 週視圖多出來的第 8 天（下週一）只在中間的日曆顯示，月曆框只框 7 天 */
   ['一','二','三','四','五','六','日'].forEach(function(w){cells+='<div class="w">'+w+'</div>'});
   for(var i=0;i<42;i++){
     var dd=new Date(y,m,1-lead+i),s=ymd(dd),v=vis.indexOf(s)>=0;
-    var pv=i%7>0&&vis.indexOf(at(i-1))>=0,nv=i%7<6&&vis.indexOf(at(i+1))>=0;
-    var has=occ(s).some(function(o){return !(o.e.rdays&&o.e.rdays.length)});
-    cells+='<div class="c'+(dd.getMonth()!==m?' o':'')+(v?' v'+(pv?'':' vs')+(nv?'':' ve'):'')+(s===t?' t':'')+'" data-d="'+s+'"><b>'+dd.getDate()+'</b>'+(has?'<i></i>':'')+'</div>';
+    cells+='<div class="c'+(dd.getMonth()!==m?' o':'')+(v?' v':'')+(s===t?' t':'')+'" data-d="'+s+'"><b>'+dd.getDate()+'</b></div>';
   }
-  return {y:y,m:m,cells:cells};
+  /* 每一週列：把顯示中的日期連成一個方框（直角、四邊連續） */
+  for(var r=0;r<6;r++){
+    var c1=-1,c2=-1;
+    for(var c=0;c<7;c++)if(vis.indexOf(at(r*7+c))>=0){if(c1<0)c1=c;c2=c}
+    if(c1>=0)bands+='<div class="band" style="left:'+(c1/7*100)+'%;width:'+((c2-c1+1)/7*100)+'%;top:'+(MW_H+r*MC_H)+'px"></div>';
+  }
+  return {y:y,m:m,cells:cells+bands};
 }
+var MW_H=20,MC_H=30;
+/* 滑鼠移到迷你月曆的某一天：該週整列出現一條反灰的長條（目前顯示的那一週不再重複顯示） */
+document.addEventListener('mouseover',function(e){
+  var c=e.target.closest&&e.target.closest('.mg .c');if(!c)return;
+  var mg=c.parentElement,cs=mg.querySelectorAll('.c'),idx=[].indexOf.call(cs,c),r=Math.floor(idx/7),top=MW_H+r*MC_H;
+  var onBand=[].some.call(mg.querySelectorAll('.band'),function(b){return Math.abs(parseFloat(b.style.top)-top)<1});
+  var h=mg.querySelector('.hov');
+  if(onBand){if(h)h.remove();return}
+  if(!h){h=document.createElement('div');h.className='hov';mg.appendChild(h)}
+  h.style.top=top+'px';
+});
+document.addEventListener('mouseout',function(e){
+  var mg=e.target.closest&&e.target.closest('.mg');
+  if(mg&&!mg.contains(e.relatedTarget)){var h=mg.querySelector('.hov');if(h)h.remove()}
+});
 /* 工具列日期區間：點一下展開月曆挑日期 */
 var PM=null;
 function closeRangePop(){var p=document.getElementById('mpop');if(p)p.remove();PM=null;document.removeEventListener('pointerdown',rpOutside,true)}
@@ -1150,7 +1195,7 @@ function renderSide(){
   var act=activeReminders(),all=reminders();
   var later=all.filter(function(x){return x.days>x.e.remind*7}).slice(0,6);
   var mm=miniMonth(V.monthRef||V.start),cells=mm.cells,y=mm.y,m=mm.m,t=todayS(),vis=visDates();
-  var h='<div class="sidetop"><button class="sidecol" data-sidecol="1" title="收合左側面板"><svg viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M18 5l-7 7 7 7"/></svg><span>收合</span></button></div><div class="sec"><div class="mh2"><span class="mt">'+y+' 年 '+(m+1)+' 月</span><span class="mar"><button data-m="-1" title="上個月">'+ARW_UP+'</button><button data-m="1" title="下個月">'+ARW_DN+'</button></span></div><div class="mg">'+cells+'</div></div>';
+  var h='<div class="sidetop"><button class="sidecol" data-sidecol="1" title="收合左側面板"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/><path d="M17 12h-5M14.5 9.5L12 12l2.5 2.5"/></svg></button></div><div class="sec"><div class="mh2"><span class="mt">'+y+' 年 '+(m+1)+' 月</span><span class="mar"><button data-m="-1" title="上個月">'+ARW_UP+'</button><button data-m="1" title="下個月">'+ARW_DN+'</button></span></div><div class="mg">'+cells+'</div></div>';
   var rm='<div class="sec"><h3>提醒區 <span class="hint">'+act.length+' 項</span></h3>';
   if(!act.length)rm+='<div class="empty">目前沒有需要提醒的事件。新增事件時設定「幾週前提醒」，到時間會出現在這裡。</div>';
   act.forEach(function(x){
@@ -1191,7 +1236,7 @@ function renderSide(){
   $('#side').innerHTML=h;
   var svg=function(d){return '<svg viewBox="0 0 24 24">'+d+'</svg>'};
   $('#rail').innerHTML=
-    '<button class="rb ex" data-rb="open" title="展開左側面板">'+svg('<path d="M13 5l7 7-7 7M6 5l7 7-7 7"/>')+'</button>'+
+    '<button class="rb ex" data-rb="open" title="展開左側面板">'+svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/><path d="M12 12h5M14.5 9.5L17 12l-2.5 2.5"/>')+'</button>'+
     '<button class="rb" data-rb="cal" title="月曆">'+svg('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')+'</button>'+
     '<button class="rb pk-l" data-rb="rem" title="提醒區">'+svg('<path d="M6 17v-6a6 6 0 1 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/>')+(act.length?'<span class="n">'+act.length+'</span>':'')+'</button>'+
     '<button class="rb" data-rb="ms" title="Milestone">'+svg('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>')+(snl.length?'<span class="n g">'+snl.length+'</span>':'')+'</button>'+
