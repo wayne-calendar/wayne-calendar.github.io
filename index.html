@@ -710,6 +710,10 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .sidecol svg{width:22px;height:22px}
 #rail .rb.ex{margin-top:-4px}
 #rail .rb.ex svg{width:22px;height:22px;stroke-width:1.7}
+
+/* 選取中的事件：藍色虛線框＋淡藍底（跟「第一下點空白」的預選提示同一種樣式） */
+.ev.sel{outline:none;z-index:6}
+.ev.sel::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border:2px dashed var(--acc);background:rgba(14,114,196,.10);border-radius:inherit;pointer-events:none;z-index:4}
 </style>
 </head>
 <body>
@@ -754,7 +758,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.02-112';
+var APP_VERSION='2026.12.02-113';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
