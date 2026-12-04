@@ -6,7 +6,7 @@
 <title>我的行事曆</title>
 <style>
 :root{
-  --ink:#16202c;--mute:#6b7785;--line:#dde2e8;--line2:#eef0f3;--bg:#e9edf1;--panel:#fff;--acc:#0f766e;--accbg:#d9f0ed;
+  --ink:#16202c;--mute:#6b7785;--line:#dde2e8;--line2:#eef0f3;--bg:#e9edf1;--panel:#fff;--acc:#0e72c4;--accbg:#d6e8f8;
   --c-urgent:#d6455d;--c-urgent-bg:#fde7eb;
   --c-important:#e08a1e;--c-important-bg:#fff0d9;
   --c-fixed:#7a8794;--c-fixed-bg:#e8ecf0;
@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;line-height:1.2;white-space:nowrap}
 .btn:hover{background:#f3f5f7}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn.pri:hover{background:#0c5f58}
+.btn.pri:hover{background:#0a5a9e}
 .btn.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
 .btn.ico{width:34px;padding:6px 0;text-align:center}
 .btn.danger{color:#b4233a;border-color:#efc3cb}
@@ -47,15 +47,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 #rside::-webkit-scrollbar{display:none}
 #rail{display:none;width:46px;flex:none;background:var(--panel);border-right:3px solid #d5dae0;flex-direction:column;align-items:center;gap:4px;padding:10px 0}
 .rb{position:relative;width:36px;height:36px;border:0;background:transparent;border-radius:9px;cursor:pointer;color:#5a6672;padding:0}
-.rb:hover{background:#e8eef0;color:var(--pri,#0f766e)}
+.rb:hover{background:#e8eef0;color:var(--pri,#0e72c4)}
 .rb svg{display:block;margin:auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .rb .n{position:absolute;top:1px;right:0;min-width:16px;height:16px;border-radius:8px;background:#d64b4b;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 3px;font-weight:700}
 .rb .n.g{background:#8a96a3}
-.rb.ex{margin-bottom:6px;color:var(--pri,#0f766e)}
+.rb.ex{margin-bottom:6px;color:var(--pri,#0e72c4)}
 #rail{padding-top:12px}
 .sidetop{margin:-2px 0 6px}
 .sidecol{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--mute);border-radius:8px;padding:4px 8px 4px 4px;font-size:12px;cursor:pointer}
-.sidecol:hover{background:#e8eef0;color:var(--pri,#0f766e)}
+.sidecol:hover{background:#e8eef0;color:var(--pri,#0e72c4)}
 .sidecol svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:900px){#btnSide{display:none}}
 @media (max-width:899px){.sidetop{display:none}}
@@ -63,7 +63,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (min-width:900px){body.sidec #side{display:none}body.sidec #rail{display:flex}}
 #rwh{display:none;width:8px;margin:0 -4px;flex:none;cursor:col-resize;z-index:8;touch-action:none;position:relative}
 @media (min-width:1500px){#rside{display:block}#rwh{display:block}.pk-l{display:none}}
-#rwh:hover,#rwh.on{background:rgba(15,118,110,.18)}
+#rwh:hover,#rwh.on{background:rgba(14,114,196,.18)}
 body.rhide #rside,body.rhide #rwh{display:none!important}
 body.rhide .pk-l{display:block!important}
 body.cwfix #rside{flex:1;width:auto;min-width:236px}
@@ -111,7 +111,7 @@ body.cwfix #rwh{display:none!important}
 .brk.blab{background:none;z-index:1}
 .brk:not(.blab) span{visibility:hidden}
 .brk span{background:rgba(255,255,255,.75);padding:2px 10px;border-radius:10px;white-space:nowrap}
-.col.tod{background-color:#e2f5ea}
+.col.tod{background-color:#e4f0fb}
 .now{position:absolute;left:0;right:0;height:2px;background:#e11d48;z-index:4;pointer-events:none}
 .now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:4px;background:#e11d48}
 #sleep{margin-left:0;padding-left:var(--gw);box-sizing:border-box;height:44px;border-top:2px solid #5b6672;background:repeating-linear-gradient(135deg,#eef1f5 0 8px,#e6eaf0 8px 16px);color:var(--mute);font-size:12px;display:flex;align-items:center;justify-content:center;position:relative}
@@ -206,7 +206,7 @@ body.vppl #sync{left:auto;right:8px}
 #sync{position:fixed;left:8px;bottom:max(6px,env(safe-area-inset-bottom));font-size:11px;color:var(--mute);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:1px 8px;z-index:20;cursor:pointer}
 #sync.ok{color:#0a7a3b;border-color:#a8dcbc}
 #sync.bad{color:#b4233a;border-color:#f0aab6}
-.fab{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:26px;border:0;background:var(--acc);color:#fff;font-size:28px;box-shadow:0 6px 16px rgba(15,118,110,.45);z-index:15;display:none}
+.fab{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:26px;border:0;background:var(--acc);color:#fff;font-size:28px;box-shadow:0 6px 16px rgba(14,114,196,.45);z-index:15;display:none}
 /* dialogs */
 dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);box-shadow:0 20px 60px rgba(10,20,40,.35);color:var(--ink)}
 dialog::backdrop{background:rgba(15,25,40,.45)}
@@ -373,8 +373,8 @@ button.opt.s5,button.opt.s4,button.opt.s3,button.opt.s2,button.opt.s1,button.opt
 .sc{width:40px;height:30px;font-size:18px;border-radius:7px}
 .gl{font-size:12px;min-width:20px}
 .sl{gap:4px}
-.pb{border:1px dashed #7fb3ad;color:var(--acc);background:#fff;padding:0 7px;font-size:12px;line-height:20px;border-radius:11px;margin-left:auto}
-.pb.has{border-style:solid;background:#e6f4f2;color:#0b5f58;font-weight:700}
+.pb{border:1px dashed #8fbbe4;color:var(--acc);background:#fff;padding:0 7px;font-size:12px;line-height:20px;border-radius:11px;margin-left:auto}
+.pb.has{border-style:solid;background:#e8f2fb;color:#0a5a9e;font-weight:700}
 .pb.on{background:var(--accbg)}
 .lp{font-size:12px;-webkit-line-clamp:2;margin-top:2px}
 .le{font-size:12px}
@@ -446,7 +446,7 @@ button.opt.s5,button.opt.s4,button.opt.s3,button.opt.s2,button.opt.s1,button.opt
 .cmx{display:block;min-height:18px;font-size:13px;line-height:1.35;word-break:break-all;padding:0 2px;border-radius:4px}
 .cmx:empty::before{content:attr(data-ph);color:#b3bcc6}
 .sh .ops{gap:4px}.sh .ops input[type=checkbox]{flex:none;margin:0}
-.sh .ten{flex:none;font-size:12px;font-weight:700;color:#0b5f58;background:#e6f4f2;border-radius:9px;padding:1px 8px;white-space:nowrap}
+.sh .ten{flex:none;font-size:12px;font-weight:700;color:#0a5a9e;background:#e8f2fb;border-radius:9px;padding:1px 8px;white-space:nowrap}
 .sh .ten.no{background:#f1f3f5;color:var(--mute);font-weight:500;cursor:pointer}
 .sh td:not(.cn),.sh th:not(.cn){border-right:2px solid #aab2bc}
 .sh .ops .mn{min-width:0}
@@ -646,7 +646,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .pkyr .ar{width:14px;color:var(--mute)}
 .pkyr b{font-size:14px}
 .pkyr:hover{background:#f6f8fa}
-.slothint{position:absolute;left:1px;right:2px;background:rgba(15,118,110,.10);border:1px dashed var(--acc);border-radius:6px;pointer-events:none;z-index:3}
+.slothint{position:absolute;left:1px;right:2px;background:rgba(14,114,196,.10);border:1px dashed var(--acc);border-radius:6px;pointer-events:none;z-index:3}
 
 /* 並排事件的寬度分隔線 */
 .ovh{position:absolute;width:12px;margin-left:-6px;cursor:col-resize;z-index:6;touch-action:none}
@@ -656,16 +656,44 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .pkst{font-size:12px;line-height:1.5;color:#33404d;background:#f1f6f5;border-radius:8px;padding:6px 10px;margin:6px 0}
 .pkst b{color:var(--acc);font-size:13px}
 .pkyr .pkt{margin-left:auto;font-weight:700;color:var(--acc);font-size:13px}
+.ev.sel{outline:2px solid #1f4bff;outline-offset:1px;z-index:6}
+.ev .rz.rb{height:12px}
+
+/* ---- Outlook 風格：灰底、整週框、區間標題 ---- */
+#cal,.hd,.adrow{background:#fafafa}
+.col.we{background-color:#f3f3f3}
+#side,#rail,#rside{background:#f3f3f3}
+.mh2{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 8px}
+.mh2 .mt{font-weight:700;font-size:14px}
+.mh2 .mar{display:flex;gap:2px}
+.mh2 .mar button{border:0;background:none;width:30px;height:28px;border-radius:6px;color:#555;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.mh2 .mar button:hover{background:#e6e6e6}
+.mg .c{isolation:isolate;border-radius:0}
+.mg .c b{font-weight:500;position:relative;z-index:1}
+.mg .c.v{background:var(--accbg);box-shadow:inset 0 1.5px 0 var(--acc),inset 0 -1.5px 0 var(--acc)}
+.mg .c.v.vs{border-radius:6px 0 0 6px;box-shadow:inset 1.5px 0 0 var(--acc),inset 0 1.5px 0 var(--acc),inset 0 -1.5px 0 var(--acc)}
+.mg .c.v.ve{border-radius:0 6px 6px 0;box-shadow:inset -1.5px 0 0 var(--acc),inset 0 1.5px 0 var(--acc),inset 0 -1.5px 0 var(--acc)}
+.mg .c.v.vs.ve{border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.mg .c.t{background:transparent;box-shadow:none;color:#fff}
+.mg .c.v.t{background:var(--accbg)}
+.mg .c.t::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--acc);z-index:0}
+.mg .c.t b{font-weight:700;color:#fff}
+.mg .c:hover{background:#e4e4e4}.mg .c.v:hover{background:var(--accbg)}
+#range{display:flex;align-items:center;gap:6px;cursor:pointer;border-radius:8px;padding:4px 8px;font-weight:700;font-size:15px}
+#range:hover{background:#ececec}
+#range .car{color:#666;display:inline-flex}
+#today{font-weight:700}
+#mpop{position:fixed;z-index:60;width:256px;background:#f3f3f3;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(10,20,40,.25);padding:10px}
 </style>
 </head>
 <body>
 <div class="top">
   <div class="vsw vtabs"><button data-v="cal" class="on">行事曆</button><button data-v="ppl">人員考核</button></div>
   <button class="btn" id="btnSide" title="收合／展開左側面板"><span class="lbD">☰</span><span class="lbM">☰ 提醒</span><span class="badge" id="remBadge" hidden>0</span></button>
+  <button class="btn" id="today"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-right:4px"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4M12 17v-4M10 15l2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>今天</button>
   <button class="btn ico" id="prev" title="上一頁">‹</button>
-  <button class="btn" id="today">今天</button>
   <button class="btn ico" id="next" title="下一頁">›</button>
-  <div id="range"></div>
+  <div id="range" role="button" title="點一下用月曆選日期"></div>
   <div id="mact"><button class="btn ico" id="bUndo" title="復原上一步">↶</button><button class="btn ico" id="bRedo" title="重做">↷</button><button class="btn ico" id="bSync" title="重新整理／同步">⟳</button></div>
   <div class="sp"></div>
   <div class="seg" id="views"><button data-n="1">日</button><button data-n="3">3日</button><button data-n="8">週</button></div>
@@ -700,7 +728,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.02-102';
+var APP_VERSION='2026.12.02-105';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -806,7 +834,8 @@ var DEF_URL='https://script.google.com/macros/s/AKfycbxF4dR7HqygG5pVbue8vNo5Dvyf
 if(!CF.url)CF.url=DEF_URL;
 function persistLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 /* ---------- 複製／貼上事件：滑鼠停在事件上 Ctrl+C，移到想放的日期／時間 Ctrl+V ---------- */
-var HV={id:null,date:null,min:null},CLIP=null;
+var HV={id:null,date:null,min:null},CLIP=null,SEL=null;
+function setSel(id){SEL=id;document.querySelectorAll('.ev').forEach(function(el){el.classList.toggle('sel',!!id&&el.dataset.id===id)})}
 document.addEventListener('mouseover',function(e){var v=e.target.closest&&e.target.closest('.ev');HV.id=v?v.dataset.id:null});
 document.addEventListener('pointerdown',function(e){var v=e.target.closest&&e.target.closest('.ev');if(v)HV.last=v.dataset.id},true);
 document.addEventListener('mousemove',function(e){
@@ -815,11 +844,15 @@ document.addEventListener('mousemove',function(e){
 });
 document.addEventListener('keydown',function(e){
   var k=e.code==='KeyC'?'c':e.code==='KeyV'?'v':(e.key||'').toLowerCase();if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||(k!=='c'&&k!=='v'))return;
-  var t=e.target||{};if($('#dlg').open||/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable)return;
+  var t=e.target||{};
+  /* 正在原地改標題、而且沒有選取任何文字時，Ctrl+C 當成「複製整個事件」 */
+  var edNoSel=k==='c'&&t.isContentEditable&&t.classList&&t.classList.contains('editing')&&!String(window.getSelection?getSelection():'').length;
+  if($('#dlg').open||/INPUT|TEXTAREA|SELECT/.test(t.tagName)||(t.isContentEditable&&!edNoSel))return;
   if(k==='v'&&LOCK.on){roBlock();return}
   if(k==='c'){
-    var ev=(HV.id&&getEv(HV.id))||(HV.last&&getEv(HV.last));if(!ev){toast('請先把滑鼠移到要複製的事件上，再按 Ctrl+C');return}
-    CLIP=JSON.parse(JSON.stringify(ev));e.preventDefault();toast('已複製「'+ev.title.split('\n')[0]+'」，把滑鼠移到想放的位置按 Ctrl+V');return;
+    var edEv=edNoSel&&t.closest&&t.closest('[data-id]');
+    var ev=(edEv&&getEv(edEv.dataset.id))||(SEL&&getEv(SEL))||(HV.id&&getEv(HV.id))||(HV.last&&getEv(HV.last));if(!ev){toast('請先把滑鼠移到要複製的事件上，再按 Ctrl+C');return}
+    CLIP=JSON.parse(JSON.stringify(ev));e.preventDefault();if(edNoSel)t.blur();toast('已複製「'+ev.title.split('\n')[0]+'」，把滑鼠移到想放的位置按 Ctrl+V');return;
   }
   if(!CLIP){toast('還沒有複製的事件：滑鼠移到事件上按 Ctrl+C');return}
   if(!HV.date){toast('請先把滑鼠移到日曆上要貼的位置');return}
@@ -848,6 +881,7 @@ function undoGo(dir){
   syncCats();renderAll();if(document.body.classList.contains('vppl'))renderPpl();
   toast(dir<0?'已復原上一步':'已重做');
 }
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SEL)setSel(null)});
 document.addEventListener('keydown',function(e){
   var k=e.code==='KeyZ'?'z':e.code==='KeyY'?'y':(e.key||'').toLowerCase();if(!(e.ctrlKey||e.metaKey)||(k!=='z'&&k!=='y'))return;
   var t=e.target||{};if($('#dlg').open||/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable)return;
@@ -875,11 +909,13 @@ function occ(date){
 
 /* ---------- render ---------- */
 function renderTop(){
-  var d=visDates(),a=parseD(d[0]),b=parseD(d[d.length-1]);
-  var r;
-  if(V.n===1)r=a.getFullYear()+'年'+(a.getMonth()+1)+'月'+a.getDate()+'日 週'+WD[a.getDay()];
-  else r=a.getFullYear()+'年'+(a.getMonth()+1)+'月'+'<small>'+(a.getMonth()+1)+'/'+a.getDate()+'–'+(b.getMonth()+1)+'/'+b.getDate()+'</small>';
-  $('#range').innerHTML=r;
+  var d=visDates(),a=parseD(d[0]),b=parseD(d[d.length-1]),r;
+  if(V.n===1)r=a.getFullYear()+' 年，'+(a.getMonth()+1)+' 月 '+a.getDate()+' 日（週'+WD[a.getDay()]+'）';
+  else{
+    var sy=a.getFullYear()===b.getFullYear(),sm=sy&&a.getMonth()===b.getMonth();
+    r=a.getFullYear()+' 年，'+(a.getMonth()+1)+' 月 '+a.getDate()+' 日 – '+(sy?'':b.getFullYear()+' 年 ')+(sm?'':(b.getMonth()+1)+' 月 ')+b.getDate()+' 日';
+  }
+  $('#range').innerHTML='<span class="rt">'+r+'</span><span class="car"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   document.querySelectorAll('#views button').forEach(function(x){x.classList.toggle('on',+x.dataset.n===V.n)});
 }
 function renderHead(){
@@ -937,8 +973,8 @@ function evHtml(it,date){
   var o=it.e,top=Y(it.start)+1,h=Math.max(Y(it.end)-Y(it.start)-2,16),w=100/it.cols;
   var sm=h<(PREF.fs*2.4+3);
   var tk='';for(var k=Math.floor(it.start/60)+1;k*60<it.end;k++){if(k*60>it.start)tk+='<i class="tk" style="top:'+(Y(k*60)-Y(it.start)-1)+'px"></i>'}
-  return '<div class="ev cat-'+o.cat+(sm?' sm':'')+(effIcon(o)?' hasic':'')+((o.rdays&&o.rdays.length)?' rep':'')+'" data-id="'+o.id+'" data-date="'+date+'" style="top:'+top+'px;height:'+h+'px;left:calc('+(it.x0!=null?it.x0:it.col*w)+'% + 1px);width:calc('+(it.wd!=null?it.wd:w)+'% - 3px)">'+
-    tk+'<div class="rz rt"></div>'+icoOf(o)+'<div class="ti">'+esc(o.title)+'</div><div class="tm"><span class="tt">'+mm2s(o.start)+'–'+mm2s(o.end)+'</span>'+evTag(o)+'</div><div class="rz rb"></div></div>';
+  return '<div class="ev cat-'+o.cat+(sm?' sm':'')+(effIcon(o)?' hasic':'')+((o.rdays&&o.rdays.length)?' rep':'')+(SEL===o.id?' sel':'')+'" data-id="'+o.id+'" data-date="'+date+'" style="top:'+top+'px;height:'+h+'px;left:calc('+(it.x0!=null?it.x0:it.col*w)+'% + 1px);width:calc('+(it.wd!=null?it.wd:w)+'% - 3px)">'+
+    tk+'<div class="rz rt"></div>'+icoOf(o)+'<div class="ti">'+esc(o.title)+'</div><div class="tm"><span class="tt">'+mm2s(o.start)+'–'+mm2s(o.end)+'</span>'+evTag(o)+'</div><div class="rz rb" title="點一下選取這個事件，按 Ctrl+C 複製；上下拖曳＝調整結束時間"></div></div>';
 }
 function brkHtml(dates,lab){
   var n=dates.length,h='',a=-1;
@@ -1076,18 +1112,45 @@ function packTime(list){
   return by;
 }
 function packNote(i){return i.cur.length?'':(i.old?'今年還沒有時間點（舊的 '+i.old+' 個已收起）':'還沒有時間點')}
+var ARW_UP='<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var ARW_DN='<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* 迷你月曆：目前顯示的那幾天畫成一整條框（跨週時每週各一條），今天是實心圓 */
+function miniMonth(ref){
+  var d0=parseD(ref),y=d0.getFullYear(),m=d0.getMonth(),lead=(new Date(y,m,1).getDay()+6)%7;
+  var t=todayS(),vis=visDates(),cells='',at=function(i){return ymd(new Date(y,m,1-lead+i))};
+  ['一','二','三','四','五','六','日'].forEach(function(w){cells+='<div class="w">'+w+'</div>'});
+  for(var i=0;i<42;i++){
+    var dd=new Date(y,m,1-lead+i),s=ymd(dd),v=vis.indexOf(s)>=0;
+    var pv=i%7>0&&vis.indexOf(at(i-1))>=0,nv=i%7<6&&vis.indexOf(at(i+1))>=0;
+    var has=occ(s).some(function(o){return !(o.e.rdays&&o.e.rdays.length)});
+    cells+='<div class="c'+(dd.getMonth()!==m?' o':'')+(v?' v'+(pv?'':' vs')+(nv?'':' ve'):'')+(s===t?' t':'')+'" data-d="'+s+'"><b>'+dd.getDate()+'</b>'+(has?'<i></i>':'')+'</div>';
+  }
+  return {y:y,m:m,cells:cells};
+}
+/* 工具列日期區間：點一下展開月曆挑日期 */
+var PM=null;
+function closeRangePop(){var p=document.getElementById('mpop');if(p)p.remove();PM=null;document.removeEventListener('pointerdown',rpOutside,true)}
+function rpOutside(e){var p=document.getElementById('mpop');if(p&&!p.contains(e.target)&&!e.target.closest('#range'))closeRangePop()}
+function openRangePop(){
+  if(document.getElementById('mpop')){closeRangePop();return}
+  var r=$('#range').getBoundingClientRect(),pop=document.createElement('div');pop.id='mpop';PM={ref:V.start};
+  function draw(){var mm=miniMonth(PM.ref);pop.innerHTML='<div class="mh2"><span class="mt">'+mm.y+' 年 '+(mm.m+1)+' 月</span><span class="mar"><button data-pm="-1" title="上個月">'+ARW_UP+'</button><button data-pm="1" title="下個月">'+ARW_DN+'</button></span></div><div class="mg">'+mm.cells+'</div>'}
+  draw();document.body.appendChild(pop);
+  pop.style.left=clamp(r.left,8,innerWidth-pop.offsetWidth-8)+'px';pop.style.top=(r.bottom+6)+'px';
+  pop.addEventListener('click',function(e){
+    var nb=e.target.closest('[data-pm]');
+    if(nb){var d=parseD(PM.ref);PM.ref=ymd(new Date(d.getFullYear(),d.getMonth()+(+nb.dataset.pm),1));draw();return}
+    var c=e.target.closest('.c[data-d]');
+    if(c){V.start=V.n>=7?mondayOf(c.dataset.d):c.dataset.d;V.monthRef=null;closeRangePop();renderAll()}
+  });
+  document.addEventListener('pointerdown',rpOutside,true);
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeRangePop()});
 function renderSide(){
   var act=activeReminders(),all=reminders();
   var later=all.filter(function(x){return x.days>x.e.remind*7}).slice(0,6);
-  var ref=parseD(V.monthRef||V.start),y=ref.getFullYear(),m=ref.getMonth(),first=new Date(y,m,1),lead=(first.getDay()+6)%7;
-  var t=todayS(),vis=visDates(),cells='';
-  ['一','二','三','四','五','六','日'].forEach(function(w){cells+='<div class="w">'+w+'</div>'});
-  for(var i=0;i<42;i++){
-    var dd=new Date(y,m,1-lead+i),s=ymd(dd);
-    var has=occ(s).some(function(o){return !(o.e.rdays&&o.e.rdays.length)});
-    cells+='<div class="c'+(dd.getMonth()!==m?' o':'')+(vis.indexOf(s)>=0?' v':'')+(s===t?' t':'')+'" data-d="'+s+'">'+dd.getDate()+(has?'<i></i>':'')+'</div>';
-  }
-  var h='<div class="sidetop"><button class="sidecol" data-sidecol="1" title="收合左側面板"><svg viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M18 5l-7 7 7 7"/></svg><span>收合</span></button></div><div class="sec"><div class="mh"><button data-m="-1">‹</button><span>'+y+'年'+(m+1)+'月</span><button data-m="1">›</button></div><div class="mg">'+cells+'</div></div>';
+  var mm=miniMonth(V.monthRef||V.start),cells=mm.cells,y=mm.y,m=mm.m,t=todayS(),vis=visDates();
+  var h='<div class="sidetop"><button class="sidecol" data-sidecol="1" title="收合左側面板"><svg viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M18 5l-7 7 7 7"/></svg><span>收合</span></button></div><div class="sec"><div class="mh2"><span class="mt">'+y+' 年 '+(m+1)+' 月</span><span class="mar"><button data-m="-1" title="上個月">'+ARW_UP+'</button><button data-m="1" title="下個月">'+ARW_DN+'</button></span></div><div class="mg">'+cells+'</div></div>';
   var rm='<div class="sec"><h3>提醒區 <span class="hint">'+act.length+' 項</span></h3>';
   if(!act.length)rm+='<div class="empty">目前沒有需要提醒的事件。新增事件時設定「幾週前提醒」，到時間會出現在這裡。</div>';
   act.forEach(function(x){
@@ -1156,6 +1219,7 @@ function setN(n){
   else if(was>=7){var t=todayS();V.start=(t>=V.start&&t<=addDays(V.start,6))?t:V.start;}
   V.monthRef=null;renderAll();saveUI();
 }
+$('#range').onclick=openRangePop;
 $('#prev').onclick=function(){nav(-1)};
 $('#next').onclick=function(){nav(1)};
 $('#today').onclick=function(){V.start=V.n>=7?mondayOf(todayS()):todayS();V.monthRef=null;renderAll();scrollToNow();};
@@ -1212,7 +1276,7 @@ $('#side').addEventListener('click',sideClick);$('#rside').addEventListener('cli
 function flash(id){
   setTimeout(function(){
     var el=document.querySelector('.ev[data-id="'+id+'"]');
-    if(el){el.scrollIntoView({block:'center'});el.animate([{outline:'3px solid #0f766e'},{outline:'3px solid transparent'}],{duration:1200});}
+    if(el){el.scrollIntoView({block:'center'});el.animate([{outline:'3px solid #0e72c4'},{outline:'3px solid transparent'}],{duration:1200});}
   },30);
 }
 $('#ads').addEventListener('click',function(e){
@@ -1233,6 +1297,7 @@ scroller.addEventListener('pointerdown',function(e){
   if(e.target.closest('.qblock')||e.target.closest('.editing'))return;
   if(LOCK.on&&e.target.closest('.ev,.col,.rz'))return;
   if(e.button>0||D)return;
+  if(SEL&&!e.target.closest('.rz.rb'))setSel(null);
   var ovh=e.target.closest('.ovh');if(ovh&&e.button===0&&!D&&!V.frameMode){startOv(e,ovh);return}
   if(Q){commitQuick();return}
   var evEl=e.target.closest('.ev'),rz=e.target.closest('.rz'),col=e.target.closest('.col');
@@ -1334,7 +1399,8 @@ function endDrag(e,cancel){
   if(cancel){if(d.ghost)d.ghost.remove();if(d.el)d.el.classList.remove('lift');renderAll();return}
   if(!d.started){
     if(d.dead)return;
-    if((d.kind==='move'||d.kind==='rb'||d.kind==='rt')&&d.el){tapEvent(d.id,d.date)}
+    if(d.kind==='rb'||d.kind==='rt'){setSel(d.id);toast('已選取，按 Ctrl+C 複製事件')}
+    else if(d.kind==='move'&&d.el){tapEvent(d.id,d.date)}
     else if(d.kind==='blank'){
       /* 防誤觸：點第一下只提示該時段，450ms 內在同一天再點第二下才開始輸入新事件 */
       var hs=clamp(Math.floor(d.s0/30)*30,T0,T1-60),nw=Date.now();
@@ -2306,7 +2372,7 @@ function updateTotals(){
 }
 function findItem(sh,id){for(var m=1;m<=12;m++){var i=(sh.months[m]||[]).findIndex(function(x){return x.id===id});if(i>=0)return {m:m,i:i,it:sh.months[m][i]}}return null}
 function flashItem(id){
-  setTimeout(function(){var tr=ppl.querySelector('tr[data-item="'+id+'"]');if(tr){tr.scrollIntoView({block:'center'});tr.animate([{outline:'3px solid #0f766e'},{outline:'3px solid transparent'}],{duration:1500})}},40);
+  setTimeout(function(){var tr=ppl.querySelector('tr[data-item="'+id+'"]');if(tr){tr.scrollIntoView({block:'center'});tr.animate([{outline:'3px solid #0e72c4'},{outline:'3px solid transparent'}],{duration:1500})}},40);
 }
 
 /* ----- events ----- */
