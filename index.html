@@ -838,7 +838,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.05-124';
+var APP_VERSION='2026.12.05-125';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -2214,7 +2214,7 @@ function openCats(){
   dlg.classList.remove('wide');
   function draw(){
     dlg.innerHTML='<div class="dl"><h2>分類標籤</h2><div class="hint" style="margin:-6px 0 10px">點色塊換顏色，直接改名稱，按住 ⋮⋮ 上下拖曳排序。每個分類右邊可設「預設提醒」，新增事件時自動帶入（單一事件仍可改）。</div>'+
-      S.cats.map(function(c){return '<div class="fr" data-row="'+c.id+'"><span class="dgh" data-dg="'+c.id+'" title="按住上下拖曳排序">⋮⋮</span><input type="color" class="cpk" data-cc="'+c.id+'" value="'+c.color+'"><input type="text" class="fl" data-cn="'+c.id+'" value="'+esc(c.name)+'"><select data-ci="'+c.id+'" title="小符號（這個分類的事件自動帶入）" style="flex:none"><option value="">無符號</option>'+Object.keys(ICONS).map(function(k){return '<option value="'+k+'"'+(c.icon===k?' selected':'')+'>'+ICONS[k].n+'</option>'}).join('')+'</select><select data-cr="'+c.id+'" title="這個分類的預設提醒" style="flex:none">'+[0,1,2,3,4].map(function(n){return '<option value="'+n+'"'+(catRem(c.id)===n?' selected':'')+'>'+(n?n+' 週前提醒':'不提醒')+'</option>'}).join('')+'</select>'+(c.id===WKCAT?'<span class="lk" title="固定分類，不能刪除">固定</span>':'<button class="x" data-cx="'+c.id+'" title="刪除">✕</button>')+'</div>'}).join('')+
+      S.cats.map(function(c){return '<div class="fr" data-row="'+c.id+'"><span class="dgh" data-dg="'+c.id+'" title="按住上下拖曳排序">⋮⋮</span><input type="color" class="cpk" data-cc="'+c.id+'" value="'+c.color+'"><input type="text" class="fl" data-cn="'+c.id+'" value="'+esc(c.name)+'"'+(c.id===WKCAT?' readonly title="固定名稱，跟 iGrow 功能同步"':'')+'><select data-ci="'+c.id+'" title="小符號（這個分類的事件自動帶入）" style="flex:none"><option value="">無符號</option>'+Object.keys(ICONS).map(function(k){return '<option value="'+k+'"'+(c.icon===k?' selected':'')+'>'+ICONS[k].n+'</option>'}).join('')+'</select><select data-cr="'+c.id+'" title="這個分類的預設提醒" style="flex:none">'+[0,1,2,3,4].map(function(n){return '<option value="'+n+'"'+(catRem(c.id)===n?' selected':'')+'>'+(n?n+' 週前提醒':'不提醒')+'</option>'}).join('')+'</select>'+(c.id===WKCAT?'<span class="lk" title="固定分類，不能刪除">固定</span>':'<button class="x" data-cx="'+c.id+'" title="刪除">✕</button>')+'</div>'}).join('')+
       '<div class="fr"><input type="color" class="cpk" id="nc_c" value="#c8e6c9"><input type="text" class="fl" id="nc_n" placeholder="新分類名稱"><button class="btn pri" id="nc_add">新增</button></div>'+
       '<div class="acts"><button class="btn" id="cc_x">完成</button></div></div>';
   }
@@ -2466,7 +2466,8 @@ function ensure(){
     S.tpls=[{id:'t1',name:'江子翠貝斯敬拜服事',keys:'江翠,江子翠,貝斯服事',start:360,end:840,cat:cid,icon:'church',remind:0,links:[{tpl:'t2',wd:4}]},{id:'t2',name:'固定敬拜練習',keys:'敬拜練習,練敬拜,練團',start:1170,end:1260,cat:cid,icon:'church',remind:0}]}
   (S.tpls||[]).forEach(function(t){if(t.id==='t1'&&t.links===undefined&&S.tpls.some(function(x){return x.id==='t2'}))t.links=[{tpl:'t2',wd:4}]});
   if(!S.cats.some(function(c){return c.id===WKCAT}))S.cats.push({id:WKCAT,name:'iGrow',color:'#e2d6f6'});
-  S.cats.forEach(function(c){if(c.id===WKCAT&&(c.name==='每週檢查'||c.name==='Design UP'))c.name='iGrow'});
+  /* iGrow 分類的名稱固定跟功能同名（舊名稱、別台裝置存的舊名稱，每次載入都會被校正） */
+  S.cats.forEach(function(c){if(c.id===WKCAT&&c.name!=='iGrow')c.name='iGrow'});
   if(!S.wk||!Array.isArray(S.wk.groups))S.wk=wkDefault();
   S.wk.done=S.wk.done||{};
   S.people=S.people||[];S.projects=S.projects||[];S.stars=S.stars||[];S.reviews=S.reviews||{};S.sheets=S.sheets||{};
