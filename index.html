@@ -786,6 +786,14 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .wkrow .n{margin-left:auto;font-weight:600;color:#b45309;font-size:13px}
 .wkrow .n.ok{color:#2e8b57}
 .wkrow .t{flex:0 1 auto}
+
+/* iGrow：專心勾選的視窗 */
+.wkev .wkbox{max-height:none;border:0;background:transparent;padding:0}
+.wkev .wkfh b{display:none}
+.wkev .wkfh{justify-content:flex-start;margin-bottom:6px}
+.wkev .wkg{font-size:14px;padding:9px 2px 6px}
+.wkev .wki{font-size:14px;padding:6px 6px 6px 22px}
+.wkhint{font-size:12px;color:var(--mute);background:#f1f1f1;border-radius:8px;padding:8px 10px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -830,7 +838,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.05-123';
+var APP_VERSION='2026.12.05-124';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -1256,6 +1264,34 @@ function wkAct(el){
     if(w)openEdit(w.e.id,w.date);
     else toast('本週還沒有「iGrow」事件：在行事曆新增事件，分類選「iGrow」，就能在裡面勾選');
   }
+}
+/* 已經建立的 iGrow 事件：點開只剩檢查項目，打勾立即儲存；要改時間／刪除才進完整表單 */
+function openWkEvent(ev,date){
+  dlg.classList.remove('wide');
+  var mon=mondayOf(date||ev.date);
+  function draw(){
+    var old=dlg.querySelector('.dl'),sc=old?old.scrollTop:0;
+    dlg.innerHTML='<div class="dl wkev"><h2 style="margin:0 0 8px">iGrow</h2>'+wkFormHtml(mon)+'<div class="acts"><button class="btn" id="wke_edit">編輯時間／設定</button><span style="flex:1"></span><button class="btn pri" id="wke_x">完成</button></div></div>';
+    dlg.querySelector('.dl').scrollTop=sc;
+  }
+  draw();
+  dlg.onclick=function(e){
+    if(e.target===dlg){dlg.close();return}
+    var t=e.target.closest('[data-wkf]');
+    if(t){
+      if(t.dataset.wkf==='tog'){
+        var m=S.wk.done[mon]=S.wk.done[mon]||{},id=t.dataset.id;
+        if(m[id])delete m[id];else m[id]=1;
+        if(!Object.keys(m).length)delete S.wk.done[mon];
+        save();renderSide();
+      }else{PREF.wkc[t.dataset.g]=PREF.wkc[t.dataset.g]?0:1;savePref()}
+      draw();return;
+    }
+    if(e.target.id==='wke_x'){dlg.close();return}
+    if(e.target.id==='wke_edit'){dlg.close();setTimeout(function(){openForm(ev,ev,date,true)},40)}
+  };
+  dlg.addEventListener('close',function h(){dlg.removeEventListener('close',h);dlg.onclick=function(e){if(e.target===dlg)dlg.close()}});
+  dlg.showModal();
 }
 /* 事件編輯視窗裡的檢查項目（分類選「iGrow」時顯示，勾選的是事件所在那一週） */
 function wkFormHtml(mon){
@@ -1856,7 +1892,8 @@ function toast(s){var t=$('#toast');t.textContent=s;t.classList.add('show');clea
 var dlg=$('#dlg');
 dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
 function openEdit(id,date){var ev=getEv(id);if(ev)openForm(ev,ev,date);}
-function openForm(base,existing,occDate){
+function openForm(base,existing,occDate,full){
+  if(existing&&existing.cat===WKCAT&&!full){openWkEvent(existing,occDate);return}
   var e=Object.assign({title:'',date:todayS(),start:540,end:600,allDay:false,cat:'routine',remind:0,rdays:[],skip:[],note:''},base);
   if(!existing&&(!base||base.remind==null))e.remind=catRem(e.cat);
   var rep=e.rdays&&e.rdays.length;
@@ -1885,7 +1922,7 @@ function openForm(base,existing,occDate){
     dlg.querySelectorAll('.fxo').forEach(function(r){r.style.display=isW?'none':''});
     if(!chk||chk.value!==WKCAT){box.style.display='none';box.innerHTML='';return}
     var dt=(rep&&occDate)?occDate:(q('#f_d').value||todayS());
-    box.style.display='';box.innerHTML=wkFormHtml(mondayOf(dt));
+    box.style.display='';box.innerHTML='<div class="wkhint">存檔之後，點這個事件就只會看到 iGrow 項目，直接打勾（打勾不用儲存）。</div>';
   };
   q('.dl').addEventListener('click',function(ev){
     var t=ev.target.closest('[data-wkf]');if(!t)return;
