@@ -714,6 +714,64 @@ html,body{overflow:hidden;overscroll-behavior:none}
 /* 選取中的事件：藍色虛線框＋淡藍底（跟「第一下點空白」的預選提示同一種樣式） */
 .ev.sel{outline:none;z-index:6}
 .ev.sel::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border:2px dashed var(--acc);background:rgba(14,114,196,.10);border-radius:inherit;pointer-events:none;z-index:4}
+
+/* 每週檢查表 */
+.wk h3.tg{cursor:pointer;user-select:none}
+.wkn{display:flex;align-items:center;gap:4px;margin:2px 0 6px;font-size:12px}
+.wkn button{border:0;background:none;width:24px;height:24px;border-radius:6px;font-size:16px;color:#555;padding:0;flex:none}
+.wkn button:hover:not(:disabled){background:#e4e4e4}
+.wkn button:disabled{opacity:.3;cursor:default}
+.wkn b{flex:1;text-align:center;font-weight:600;color:#33404d}
+.wkbar{height:5px;border-radius:3px;background:#dcdfe3;overflow:hidden;margin:0 2px 8px}
+.wkbar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.wkg{display:flex;align-items:center;gap:6px;padding:7px 2px 5px;margin-top:4px;font-weight:700;font-size:13px;cursor:pointer;border-top:1px solid #dedede;user-select:none}
+.wkg .ar{width:12px;color:var(--mute);font-size:11px}
+.wkg .num{color:var(--acc);flex:none}
+.wkg .gt{flex:1;min-width:0;line-height:1.3}
+.wkg .hint{font-weight:400;flex:none}
+.wks{font-size:11px;color:var(--mute);margin:0 0 3px 20px;line-height:1.35}
+.wki{display:flex;gap:8px;align-items:flex-start;padding:4px 4px 4px 16px;font-size:13px;line-height:1.35;cursor:pointer;border-radius:6px;user-select:none}
+.wki:hover{background:#e6e6e6}
+.wki .cbx{flex:none;width:16px;height:16px;border:1.6px solid #8a94a0;border-radius:4px;background:#fff;margin-top:1px;position:relative;box-sizing:border-box}
+.wki.d .cbx{background:var(--acc);border-color:var(--acc)}
+.wki.d .cbx::after{content:"";position:absolute;left:4px;top:0;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.wki.d span{color:#8a94a0;text-decoration:line-through}
+.wkh{display:flex;gap:3px;margin:10px 2px 2px;align-items:center}
+.wkh .hint{margin-right:4px;font-size:11px}
+.wkq{width:16px;height:16px;border:0;border-radius:3px;padding:0;cursor:pointer}
+.wkq.sel{outline:2px solid var(--acc);outline-offset:1px}
+.wkgb{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#fafafa}
+.wkgb .num{color:var(--acc);width:20px;flex:none}
+.wkgb textarea{width:100%}
+
+/* 側欄：每週檢查只留一行摘要 */
+.wkc{padding:8px 6px 6px;border-radius:8px;cursor:pointer;margin-bottom:10px}
+.wkc:hover{background:#e7e7e7}
+.wkrow{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:6px}
+.wkrow .n{margin-left:auto;font-weight:400;color:var(--mute);font-size:13px}
+.wkrow .go{color:#999;font-size:16px;line-height:1}
+.wkc .wkbar{margin:0}
+.wkdl .wkg{font-size:14px;padding:9px 4px 6px}
+.wkdl .wki{font-size:14px;padding:6px 6px 6px 22px}
+.wkdl .wks{font-size:12px;margin-left:24px}
+.wkdl .wkn b{font-size:14px}
+.wkdl .wkq{width:20px;height:20px}
+.lk{flex:none;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
+
+/* 每週檢查：側欄就地展開／收起 */
+.wkc{cursor:default;padding:6px 4px 6px;margin-bottom:10px}
+.wkc:hover{background:transparent}
+.wkrow{cursor:pointer;user-select:none;padding:2px 2px}
+.wkrow .ar{width:12px;color:var(--mute);font-size:11px;flex:none}
+.wkrow .t{flex:1}
+.wkrow .n{margin-left:0}
+.wkrow:hover .t{color:var(--acc)}
+.wkc.open .wkbar{margin-bottom:8px}
+
+/* 迷你月曆固定在側欄最上面，下面的內容（提醒、事件包、每週檢查…）再捲動 */
+.sidehead{position:sticky;top:-12px;z-index:6;margin:-12px -12px 6px;padding:12px 12px 2px;background:#f3f3f3;box-shadow:0 1px 0 #e1e1e1}
+.sidehead .sec{margin-bottom:6px}
+@media (max-height:640px){.sidehead{position:static;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -758,7 +816,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.02-113';
+var APP_VERSION='2026.12.05-118';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -776,6 +834,7 @@ var catIcon=function(id){var c=S.cats.find(function(z){return z.id===id});return
 var effIcon=function(o){return o?(o.icon==='none'?'':(ICONS[o.icon]?o.icon:catIcon(o.cat))):''};
 var icoOf=function(o){var k=effIcon(o);return k?'<i class="ic" title="'+ICONS[k].n+'">'+ICONS[k].svg+'</i>':''};
 var CATS={};
+var WKCAT='wkcheck';
 var CAT0=[{id:'urgent',name:'緊急',color:'#ffc2d4'},{id:'important',name:'重要',color:'#ffd9a8'},{id:'fixed',name:'固定',color:'#dfe3e8'},{id:'routine',name:'例行',color:'#c3d1ff'}];
 function darken(h,f){var n=parseInt(h.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;r=Math.round(r*(1-f));g=Math.round(g*(1-f));b=Math.round(b*(1-f));return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 function syncCats(){
@@ -808,7 +867,7 @@ var uid=function(){return 'e'+Date.now().toString(36)+Math.random().toString(36)
 
 /* ---------- display prefs ---------- */
 var LSP='mycal_pref_v1';
-var PREF=(function(){var d={showTime:true,hol:true,fs:12,cw:0,fw:3,fc:'#1f4bff',catOpen:1,rw:236,sideOpen:1};try{var u=JSON.parse(localStorage.getItem(LSP)||'null');if(u){if(typeof u.showTime==='boolean')d.showTime=u.showTime;if(typeof u.hol==='boolean')d.hol=u.hol;if(u.fs>=9&&u.fs<=24)d.fs=+u.fs;if(u.cw>=60&&u.cw<=480)d.cw=+u.cw;if(u.fw>=1&&u.fw<=12)d.fw=+u.fw;if(/^#[0-9a-f]{6}$/i.test(u.fc||''))d.fc=u.fc;if(u.catOpen===0||u.catOpen===1)d.catOpen=u.catOpen;if(u.rw>=200&&u.rw<=700)d.rw=+u.rw;if(u.sideOpen===0||u.sideOpen===1)d.sideOpen=u.sideOpen}}catch(e){}return d})();
+var PREF=(function(){var d={showTime:true,hol:true,fs:12,cw:0,fw:3,fc:'#1f4bff',catOpen:1,rw:236,sideOpen:1,wkOpen:1,wkx:0,wkc:{}};try{var u=JSON.parse(localStorage.getItem(LSP)||'null');if(u){if(typeof u.showTime==='boolean')d.showTime=u.showTime;if(typeof u.hol==='boolean')d.hol=u.hol;if(u.fs>=9&&u.fs<=24)d.fs=+u.fs;if(u.cw>=60&&u.cw<=480)d.cw=+u.cw;if(u.fw>=1&&u.fw<=12)d.fw=+u.fw;if(/^#[0-9a-f]{6}$/i.test(u.fc||''))d.fc=u.fc;if(u.catOpen===0||u.catOpen===1)d.catOpen=u.catOpen;if(u.wkOpen===0||u.wkOpen===1)d.wkOpen=u.wkOpen;if(u.wkx===0||u.wkx===1)d.wkx=u.wkx;if(u.wkc&&typeof u.wkc==='object')d.wkc=u.wkc;if(u.rw>=200&&u.rw<=700)d.rw=+u.rw;if(u.sideOpen===0||u.sideOpen===1)d.sideOpen=u.sideOpen}}catch(e){}return d})();
 function savePref(){try{localStorage.setItem(LSP,JSON.stringify(PREF))}catch(e){}}
 function CWE(){return(PREF.cw&&innerWidth>=900)?PREF.cw:0}/* 手機忽略固定欄寬，避免頁面比螢幕寬而左右晃動 */
 function colsTpl(){return CWE()?'repeat('+V.n+','+CWE()+'px)':'repeat('+V.n+',1fr)'}
@@ -1141,6 +1200,105 @@ function packTime(list){
   });
   return by;
 }
+
+/* ---------- 每週檢查表（設計主管自我檢查） ---------- */
+var CN=['一','二','三','四','五','六','七','八','九','十'];
+function wkDefault(){
+  var G=[
+   ['競爭力｜Competitive Intelligence','建立市場敏銳度，確認產品方向',['HP、Dell、Lenovo、Apple 競品動態','全球工業設計、CMF、造型趨勢','ExpertBook 競爭力 Re-check','提出 2–3 個值得重新思考的設計問題']],
+   ['設計深度｜Design Excellence','提升自身設計能力與美學判斷',['高級品設計與品牌識別研究','造型比例、細節、材質與色彩分析','跨產業優秀設計案例','思考如何轉化為下一代產品設計語言（PI）']],
+   ['技術與創新｜Technology & Innovation','建立設計差異化的技術基礎',['新材料、新製程、新結構','散熱、輕薄化、表面處理技術','使用者體驗與未來科技','思考哪些技術可以成為產品的獨特賣點']],
+   ['領導與管理｜Leadership','讓團隊成長，而不是所有事情都靠自己',['設計師能力培養與授權','跨部門溝通與權責管理','專案風險預判','AI 管理工具與工作流程優化','自我管理與向上管理']],
+   ['反思與策略｜Reflection & Strategy','從忙碌的工作中提煉有價值的成果',['Weekly Summary','本週重要決策與風險回顧','哪些事情可以制度化、授權或不再做','下週三項核心任務','長期產品策略與設計方向反思']]
+  ];
+  return {title:'一週設計主管工作與精進計畫',done:{},groups:G.map(function(g){return {id:uid(),title:g[0],sub:g[1],items:g[2].map(function(t){return {id:uid(),text:t}})}})};
+}
+var WKV=null;
+function wkItems(){var a=[];S.wk.groups.forEach(function(g){g.items.forEach(function(i){a.push(i)})});return a}
+function wkCount(k){var d=S.wk.done[k]||{},its=wkItems();return {n:its.filter(function(i){return d[i.id]}).length,t:its.length}}
+/* 側欄的每週檢查：預設一行摘要，點一下就地展開、再點一下收起（不跳視窗） */
+function wkBody(){
+  var cur=mondayOf(todayS()),vk=WKV||cur,isCur=vk===cur,c=wkCount(vk),d=S.wk.done[vk]||{};
+  var ms=function(x){var p=parseD(x);return (p.getMonth()+1)+'/'+p.getDate()};
+  var h='<div class="wkn"><button data-wk="nav" data-d="-1" title="上一週">‹</button><b>'+(isCur?'本週　':'')+ms(vk)+' – '+ms(addDays(vk,6))+(isCur?'':'　<span class="hint">'+c.n+'／'+c.t+'</span>')+'</b><button data-wk="nav" data-d="1" title="下一週"'+(isCur?' disabled':'')+'>›</button>'+(isCur?'':'<button class="btn" data-wk="now" style="padding:2px 8px;font-size:12px;width:auto">回本週</button>')+'</div>';
+  S.wk.groups.forEach(function(g,gi){
+    var n=g.items.filter(function(i){return d[i.id]}).length,op=!PREF.wkc[g.id];
+    h+='<div class="wkg" data-wk="grp" data-g="'+g.id+'"><span class="ar">'+(op?'▾':'▸')+'</span><span class="num">'+(CN[gi]||gi+1)+'</span><span class="gt">'+esc(g.title)+'</span><span class="hint">'+n+'／'+g.items.length+'</span></div>';
+    if(op){
+      if(g.sub)h+='<div class="wks">'+esc(g.sub)+'</div>';
+      g.items.forEach(function(i){h+='<div class="wki'+(d[i.id]?' d':'')+'" data-wk="tog" data-id="'+i.id+'"><i class="cbx"></i><span>'+esc(i.text)+'</span></div>'});
+    }
+  });
+  h+='<div class="wkh"><span class="hint">過去 8 週</span>';
+  for(var k=7;k>=0;k--){
+    var w=addDays(cur,-7*k),cc=wkCount(w),r=cc.t?cc.n/cc.t:0;
+    var bg=r>=1?'var(--acc)':(r>0?'rgba(14,114,196,'+(0.22+0.5*r).toFixed(2)+')':'#dcdfe3');
+    h+='<button class="wkq'+(w===vk?' sel':'')+'" data-wk="go" data-w="'+w+'" style="background:'+bg+'" title="'+ms(w)+' 週　'+cc.n+'／'+cc.t+'"></button>';
+  }
+  return h+'</div>';
+}
+function wkCardHtml(){
+  var cur=mondayOf(todayS()),c=wkCount(cur),open=!!PREF.wkx;
+  var h='<div class="sec wkc'+(open?' open':'')+'"><div class="wkrow" data-wk="open" title="'+(open?'點一下收起':'點一下展開')+'"><span class="ar">'+(open?'▾':'▸')+'</span><span class="t">每週檢查</span><span class="n">'+c.n+'／'+c.t+'</span>'+(open?'<button class="btn" data-wk="edit" style="padding:2px 8px;font-size:12px">編輯</button>':'')+'</div><div class="wkbar"><i style="width:'+(c.t?Math.round(c.n/c.t*100):0)+'%"></i></div>';
+  if(open)h+=wkBody();
+  return h+'</div>';
+}
+function wkAct(el){
+  var a=el.dataset.wk,cur=mondayOf(todayS()),vk=WKV||cur,sd=document.getElementById('side'),sc=sd.scrollTop;
+  if(a==='edit'){openWk();return}
+  if(a==='open'){PREF.wkx=PREF.wkx?0:1;savePref()}
+  else if(a==='grp'){PREF.wkc[el.dataset.g]=PREF.wkc[el.dataset.g]?0:1;savePref()}
+  else if(a==='nav'){var nk=addDays(vk,7*(+el.dataset.d));if(nk>cur)return;WKV=nk===cur?null:nk}
+  else if(a==='now')WKV=null;
+  else if(a==='go')WKV=el.dataset.w===cur?null:el.dataset.w;
+  else if(a==='tog'){
+    var m=S.wk.done[vk]=S.wk.done[vk]||{},id=el.dataset.id;
+    if(m[id])delete m[id];else m[id]=1;
+    if(!Object.keys(m).length)delete S.wk.done[vk];
+    save();
+  }
+  renderSide();sd.scrollTop=sc;
+  if(a==='open'&&PREF.wkx){var cd=sd.querySelector('.wkc'),hd=sd.querySelector('.sidehead');if(cd&&hd){var hb=hd.getBoundingClientRect().bottom,ct=cd.getBoundingClientRect().top;if(ct<hb+4||ct>sd.getBoundingClientRect().bottom-60)sd.scrollTop+=ct-hb-4}}
+}
+function openWk(fromList){
+  dlg.classList.remove('wide');
+  var d=JSON.parse(JSON.stringify(S.wk.groups)),title=S.wk.title||'';
+  d.forEach(function(g){g._lines=g.items.map(function(i){return i.text})});
+  function collect(){
+    d.forEach(function(g,i){var b=dlg.querySelector('[data-wg="'+i+'"]');if(!b)return;g.title=b.querySelector('.t').value.trim();g.sub=b.querySelector('.s').value.trim();g._lines=b.querySelector('.l').value.split('\n').map(function(x){return x.trim()}).filter(Boolean)});
+    var ti=dlg.querySelector('#wk_t');if(ti)title=ti.value.trim();
+  }
+  function draw(){
+    dlg.innerHTML='<div class="dl"><h2>每週檢查表</h2><div class="fr"><label class="l">標題</label><input type="text" class="fl" id="wk_t" value="'+esc(title)+'"></div>'+
+      d.map(function(g,i){return '<div class="wkgb" data-wg="'+i+'"><div class="fr" style="margin-bottom:6px"><b class="num">'+(CN[i]||i+1)+'</b><input type="text" class="fl t" placeholder="主題" value="'+esc(g.title)+'"><button class="x" data-wdel="'+i+'" title="刪除這個主題">✕</button></div><input type="text" class="fl s" style="width:100%;margin-bottom:6px" placeholder="一句話說明（選填）" value="'+esc(g.sub||'')+'"><textarea class="l" rows="'+Math.max(3,g._lines.length+1)+'" placeholder="一行一個項目">'+esc(g._lines.join('\n'))+'</textarea></div>'}).join('')+
+      '<div class="fr"><button class="btn" id="wk_add">＋ 新增主題</button><span class="hint" style="flex:1">一行一個項目。改字或刪除的項目，過去各週對它的勾選紀錄會一起消失。</span></div>'+
+      '<div class="acts"><button class="btn" id="wk_x">取消</button><button class="btn pri" id="wk_ok">儲存</button></div></div>';
+  }
+  draw();
+  dlg.onclick=function(e){
+    if(e.target===dlg){dlg.close();return}
+    var x=e.target.closest('[data-wdel]');
+    if(x){collect();var i=+x.dataset.wdel;if(!confirm('刪除「'+(d[i].title||'這個主題')+'」和它底下的項目？'))return;d.splice(i,1);draw();return}
+    if(e.target.id==='wk_add'){collect();d.push({id:uid(),title:'',sub:'',items:[],_lines:[]});draw();return}
+    if(e.target.id==='wk_x'){dlg.close();return}
+    if(e.target.id==='wk_ok'){
+      collect();
+      var oldItems={};S.wk.groups.forEach(function(g){g.items.forEach(function(i){(oldItems[i.text]=oldItems[i.text]||[]).push(i.id)})});
+      var used={},gs=[];
+      d.forEach(function(g){
+        if(!g.title&&!g._lines.length)return;
+        gs.push({id:g.id||uid(),title:g.title||'（未命名）',sub:g.sub||'',items:g._lines.map(function(t){
+          var a=(oldItems[t]||[]).filter(function(id){return !used[id]})[0];if(a)used[a]=1;
+          return {id:a||uid(),text:t};
+        })});
+      });
+      S.wk.groups=gs;S.wk.title=title;save();dlg.close();renderSide();toast('已更新每週檢查表');
+    }
+  };
+  dlg.addEventListener('close',function h(){dlg.removeEventListener('close',h);dlg.onclick=function(e){if(e.target===dlg)dlg.close()}});
+  dlg.showModal();
+}
+
 function packNote(i){return i.cur.length?'':(i.old?'今年還沒有時間點（舊的 '+i.old+' 個已收起）':'還沒有時間點')}
 var ARW_UP='<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var ARW_DN='<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1199,7 +1357,7 @@ function renderSide(){
   var act=activeReminders(),all=reminders();
   var later=all.filter(function(x){return x.days>x.e.remind*7}).slice(0,6);
   var mm=miniMonth(V.monthRef||V.start),cells=mm.cells,y=mm.y,m=mm.m,t=todayS(),vis=visDates();
-  var h='<div class="sidetop"><button class="sidecol" data-sidecol="1" title="收合左側面板"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/><path d="M17 12h-5M14.5 9.5L12 12l2.5 2.5"/></svg></button></div><div class="sec"><div class="mh2"><span class="mt">'+y+' 年 '+(m+1)+' 月</span><span class="mar"><button data-m="-1" title="上個月">'+ARW_UP+'</button><button data-m="1" title="下個月">'+ARW_DN+'</button></span></div><div class="mg">'+cells+'</div></div>';
+  var h='<div class="sidehead"><div class="sidetop"><button class="sidecol" data-sidecol="1" title="收合左側面板"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/><path d="M17 12h-5M14.5 9.5L12 12l2.5 2.5"/></svg></button></div><div class="sec"><div class="mh2"><span class="mt">'+y+' 年 '+(m+1)+' 月</span><span class="mar"><button data-m="-1" title="上個月">'+ARW_UP+'</button><button data-m="1" title="下個月">'+ARW_DN+'</button></span></div><div class="mg">'+cells+'</div></div></div>';
   var rm='<div class="sec"><h3>提醒區 <span class="hint">'+act.length+' 項</span></h3>';
   if(!act.length)rm+='<div class="empty">目前沒有需要提醒的事件。新增事件時設定「幾週前提醒」，到時間會出現在這裡。</div>';
   act.forEach(function(x){
@@ -1234,6 +1392,7 @@ function renderSide(){
       return '<div class="rem cat-'+ev.cat+'"><div class="tx"><div class="ti">'+esc(ev.title)+'</div><div class="dt">'+md(ev.date)+'　'+ev.people.map(function(id){var p=perOf(id);return p?esc(p.name):''}).join('、')+'</div></div><button class="btn" data-star="'+ev.id+'">記錄</button><button class="ok" data-skipstar="'+ev.id+'" title="不用記錄">✕</button></div>';
     }).join('')+'</div>';
   }
+  h+=wkCardHtml();
   var hidN=Object.keys(CATS).filter(function(k){return V.filter[k]===0}).length;
   h+='<div class="sec" id="sec_cat"><h3 class="tg" data-togcat="1" title="展開／收起"><span class="ar">'+(PREF.catOpen?'▾':'▸')+'</span>分類'+(PREF.catOpen?'（點一下顯示／隱藏）':(hidN?' <span class="hint">'+hidN+' 個已隱藏</span>':''))+'<button class="btn" data-editcats="1" style="padding:2px 8px;font-size:12px;margin-left:auto">編輯</button></h3>'+(PREF.catOpen?'<div class="legend">'+Object.keys(CATS).map(function(k){return '<button class="lg cat-'+k+(V.filter[k]===0?'':' on')+'" data-cat="'+k+'">'+CATS[k]+'</button>'}).join('')+'</div>':'')+'</div>';
   if(PREF.catOpen)h+='<div class="hint">各分類的預設提醒可在「編輯」裡設定。<br>手機：長按空白處新增、長按事件後拖曳移動、拖下緣延伸時間；空白處左右滑動換日。</div>';
@@ -1306,6 +1465,7 @@ function sideClick(e){
   if(m){var r=parseD(V.monthRef||V.start);r.setDate(1);r.setMonth(r.getMonth()+(+m.dataset.m));V.monthRef=ymd(r);renderSide();return}
   var c=e.target.closest('.c[data-d]');
   if(c){V.start=V.n>=7?mondayOf(c.dataset.d):c.dataset.d;V.monthRef=null;renderAll();if(innerWidth<900)openSide(false);return}
+  var wk=e.target.closest('[data-wk]');if(wk){wkAct(wk);return}
   var ec=e.target.closest('[data-editcats]');if(ec){openCats();return}
   var tg=e.target.closest('[data-togcat]');if(tg){PREF.catOpen=PREF.catOpen?0:1;savePref();renderSide();return}
   var g=e.target.closest('[data-cat]');
@@ -1988,7 +2148,7 @@ function openCats(){
   dlg.classList.remove('wide');
   function draw(){
     dlg.innerHTML='<div class="dl"><h2>分類標籤</h2><div class="hint" style="margin:-6px 0 10px">點色塊換顏色，直接改名稱，按住 ⋮⋮ 上下拖曳排序。每個分類右邊可設「預設提醒」，新增事件時自動帶入（單一事件仍可改）。</div>'+
-      S.cats.map(function(c){return '<div class="fr" data-row="'+c.id+'"><span class="dgh" data-dg="'+c.id+'" title="按住上下拖曳排序">⋮⋮</span><input type="color" class="cpk" data-cc="'+c.id+'" value="'+c.color+'"><input type="text" class="fl" data-cn="'+c.id+'" value="'+esc(c.name)+'"><select data-ci="'+c.id+'" title="小符號（這個分類的事件自動帶入）" style="flex:none"><option value="">無符號</option>'+Object.keys(ICONS).map(function(k){return '<option value="'+k+'"'+(c.icon===k?' selected':'')+'>'+ICONS[k].n+'</option>'}).join('')+'</select><select data-cr="'+c.id+'" title="這個分類的預設提醒" style="flex:none">'+[0,1,2,3,4].map(function(n){return '<option value="'+n+'"'+(catRem(c.id)===n?' selected':'')+'>'+(n?n+' 週前提醒':'不提醒')+'</option>'}).join('')+'</select><button class="x" data-cx="'+c.id+'" title="刪除">✕</button></div>'}).join('')+
+      S.cats.map(function(c){return '<div class="fr" data-row="'+c.id+'"><span class="dgh" data-dg="'+c.id+'" title="按住上下拖曳排序">⋮⋮</span><input type="color" class="cpk" data-cc="'+c.id+'" value="'+c.color+'"><input type="text" class="fl" data-cn="'+c.id+'" value="'+esc(c.name)+'"><select data-ci="'+c.id+'" title="小符號（這個分類的事件自動帶入）" style="flex:none"><option value="">無符號</option>'+Object.keys(ICONS).map(function(k){return '<option value="'+k+'"'+(c.icon===k?' selected':'')+'>'+ICONS[k].n+'</option>'}).join('')+'</select><select data-cr="'+c.id+'" title="這個分類的預設提醒" style="flex:none">'+[0,1,2,3,4].map(function(n){return '<option value="'+n+'"'+(catRem(c.id)===n?' selected':'')+'>'+(n?n+' 週前提醒':'不提醒')+'</option>'}).join('')+'</select>'+(c.id===WKCAT?'<span class="lk" title="固定分類，不能刪除">固定</span>':'<button class="x" data-cx="'+c.id+'" title="刪除">✕</button>')+'</div>'}).join('')+
       '<div class="fr"><input type="color" class="cpk" id="nc_c" value="#c8e6c9"><input type="text" class="fl" id="nc_n" placeholder="新分類名稱"><button class="btn pri" id="nc_add">新增</button></div>'+
       '<div class="acts"><button class="btn" id="cc_x">完成</button></div></div>';
   }
@@ -1997,6 +2157,7 @@ function openCats(){
     if(e.target===dlg){dlg.close();return}
     var x=e.target.closest('[data-cx]');
     if(x){
+      if(x.dataset.cx===WKCAT){toast('「每週檢查」是固定分類，不能刪除');return}
       if(S.cats.length<=1){toast('至少要保留一個分類');return}
       var id=x.dataset.cx;S.cats=S.cats.filter(function(c){return c.id!==id});syncCats();var fb=S.cats[0].id;
       S.events.forEach(function(ev){if(ev.cat===id)ev.cat=fb});save();draw();return;
@@ -2238,6 +2399,9 @@ function ensure(){
   if(!S.tpls){var ch=S.cats.find(function(c){return c.name==='教會'});var cid=ch?ch.id:S.cats[0].id;
     S.tpls=[{id:'t1',name:'江子翠貝斯敬拜服事',keys:'江翠,江子翠,貝斯服事',start:360,end:840,cat:cid,icon:'church',remind:0,links:[{tpl:'t2',wd:4}]},{id:'t2',name:'固定敬拜練習',keys:'敬拜練習,練敬拜,練團',start:1170,end:1260,cat:cid,icon:'church',remind:0}]}
   (S.tpls||[]).forEach(function(t){if(t.id==='t1'&&t.links===undefined&&S.tpls.some(function(x){return x.id==='t2'}))t.links=[{tpl:'t2',wd:4}]});
+  if(!S.cats.some(function(c){return c.id===WKCAT}))S.cats.push({id:WKCAT,name:'每週檢查',color:'#e2d6f6'});
+  if(!S.wk||!Array.isArray(S.wk.groups))S.wk=wkDefault();
+  S.wk.done=S.wk.done||{};
   S.people=S.people||[];S.projects=S.projects||[];S.stars=S.stars||[];S.reviews=S.reviews||{};S.sheets=S.sheets||{};
   if(!S.dims||!S.dims.length)S.dims=DIMS0.map(function(d){return Object.assign({},d)});
   syncCats();
