@@ -772,6 +772,20 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .sidehead{position:sticky;top:-12px;z-index:6;margin:-12px -12px 6px;padding:12px 12px 2px;background:#f3f3f3;box-shadow:0 1px 0 #e1e1e1}
 .sidehead .sec{margin-bottom:6px}
 @media (max-height:640px){.sidehead{position:static;box-shadow:none}}
+
+/* 每週檢查：事件視窗裡的檢查項目、側欄的一行摘要 */
+.wkf{margin:0 0 10px}
+.wkbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fafafa;max-height:46vh;overflow:auto}
+.wkfh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px;font-size:13px}
+.wkbox .wkg{font-size:14px}
+.wkbox .wki{font-size:14px;padding:6px 6px 6px 22px}
+.wkbox .wks{font-size:12px;margin-left:24px}
+.wkc{cursor:pointer}
+.wkc:hover{background:#e7e7e7}
+.wkrow{cursor:pointer}
+.wkrow .n{margin-left:auto;font-weight:600;color:#b45309;font-size:13px}
+.wkrow .n.ok{color:#2e8b57}
+.wkrow .t{flex:0 1 auto}
 </style>
 </head>
 <body>
@@ -816,7 +830,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.05-118';
+var APP_VERSION='2026.12.05-119';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -1216,49 +1230,47 @@ function wkDefault(){
 var WKV=null;
 function wkItems(){var a=[];S.wk.groups.forEach(function(g){g.items.forEach(function(i){a.push(i)})});return a}
 function wkCount(k){var d=S.wk.done[k]||{},its=wkItems();return {n:its.filter(function(i){return d[i.id]}).length,t:its.length}}
-/* 側欄的每週檢查：預設一行摘要，點一下就地展開、再點一下收起（不跳視窗） */
-function wkBody(){
-  var cur=mondayOf(todayS()),vk=WKV||cur,isCur=vk===cur,c=wkCount(vk),d=S.wk.done[vk]||{};
-  var ms=function(x){var p=parseD(x);return (p.getMonth()+1)+'/'+p.getDate()};
-  var h='<div class="wkn"><button data-wk="nav" data-d="-1" title="上一週">‹</button><b>'+(isCur?'本週　':'')+ms(vk)+' – '+ms(addDays(vk,6))+(isCur?'':'　<span class="hint">'+c.n+'／'+c.t+'</span>')+'</b><button data-wk="nav" data-d="1" title="下一週"'+(isCur?' disabled':'')+'>›</button>'+(isCur?'':'<button class="btn" data-wk="now" style="padding:2px 8px;font-size:12px;width:auto">回本週</button>')+'</div>';
-  S.wk.groups.forEach(function(g,gi){
-    var n=g.items.filter(function(i){return d[i.id]}).length,op=!PREF.wkc[g.id];
-    h+='<div class="wkg" data-wk="grp" data-g="'+g.id+'"><span class="ar">'+(op?'▾':'▸')+'</span><span class="num">'+(CN[gi]||gi+1)+'</span><span class="gt">'+esc(g.title)+'</span><span class="hint">'+n+'／'+g.items.length+'</span></div>';
-    if(op){
-      if(g.sub)h+='<div class="wks">'+esc(g.sub)+'</div>';
-      g.items.forEach(function(i){h+='<div class="wki'+(d[i.id]?' d':'')+'" data-wk="tog" data-id="'+i.id+'"><i class="cbx"></i><span>'+esc(i.text)+'</span></div>'});
-    }
-  });
-  h+='<div class="wkh"><span class="hint">過去 8 週</span>';
-  for(var k=7;k>=0;k--){
-    var w=addDays(cur,-7*k),cc=wkCount(w),r=cc.t?cc.n/cc.t:0;
-    var bg=r>=1?'var(--acc)':(r>0?'rgba(14,114,196,'+(0.22+0.5*r).toFixed(2)+')':'#dcdfe3');
-    h+='<button class="wkq'+(w===vk?' sel':'')+'" data-wk="go" data-w="'+w+'" style="background:'+bg+'" title="'+ms(w)+' 週　'+cc.n+'／'+cc.t+'"></button>';
-  }
-  return h+'</div>';
-}
+/* 每週檢查：側欄只顯示「本週還有幾項未確認」；實際勾選在「每週檢查」分類的事件裡 */
 function wkCardHtml(){
-  var cur=mondayOf(todayS()),c=wkCount(cur),open=!!PREF.wkx;
-  var h='<div class="sec wkc'+(open?' open':'')+'"><div class="wkrow" data-wk="open" title="'+(open?'點一下收起':'點一下展開')+'"><span class="ar">'+(open?'▾':'▸')+'</span><span class="t">每週檢查</span><span class="n">'+c.n+'／'+c.t+'</span>'+(open?'<button class="btn" data-wk="edit" style="padding:2px 8px;font-size:12px">編輯</button>':'')+'</div><div class="wkbar"><i style="width:'+(c.t?Math.round(c.n/c.t*100):0)+'%"></i></div>';
-  if(open)h+=wkBody();
-  return h+'</div>';
+  var cur=mondayOf(todayS()),c=wkCount(cur),left=c.t-c.n;
+  return '<div class="sec wkc" data-wk="open" title="打開本週的「每週檢查」事件"><div class="wkrow"><span class="t">每週檢查</span><span class="n'+(left?'':' ok')+'">'+(left?'還有 '+left+' 項未確認':'本週已全部確認')+'</span><button class="btn" data-wk="edit" title="編輯檢查項目" style="padding:2px 8px;font-size:12px">編輯</button></div></div>';
+}
+/* 找出某一週（週一日期）裡最早的「每週檢查」事件（含每週重複的） */
+function wkEvent(mon){
+  var best=null;
+  for(var i=0;i<7;i++){
+    var d=addDays(mon,i),dow=parseD(d).getDay();
+    S.events.forEach(function(e){
+      if(e.cat!==WKCAT)return;
+      var on=(e.rdays&&e.rdays.length)?(d>=e.date&&e.rdays.indexOf(dow)>=0&&(e.skip||[]).indexOf(d)<0&&inRM(e,d)):(e.date===d||(e.date2&&d>=e.date&&d<=e.date2));
+      if(on&&(!best||d<best.date||(d===best.date&&e.start<best.e.start)))best={e:e,date:d};
+    });
+  }
+  return best;
 }
 function wkAct(el){
-  var a=el.dataset.wk,cur=mondayOf(todayS()),vk=WKV||cur,sd=document.getElementById('side'),sc=sd.scrollTop;
+  var a=el.dataset.wk;
   if(a==='edit'){openWk();return}
-  if(a==='open'){PREF.wkx=PREF.wkx?0:1;savePref()}
-  else if(a==='grp'){PREF.wkc[el.dataset.g]=PREF.wkc[el.dataset.g]?0:1;savePref()}
-  else if(a==='nav'){var nk=addDays(vk,7*(+el.dataset.d));if(nk>cur)return;WKV=nk===cur?null:nk}
-  else if(a==='now')WKV=null;
-  else if(a==='go')WKV=el.dataset.w===cur?null:el.dataset.w;
-  else if(a==='tog'){
-    var m=S.wk.done[vk]=S.wk.done[vk]||{},id=el.dataset.id;
-    if(m[id])delete m[id];else m[id]=1;
-    if(!Object.keys(m).length)delete S.wk.done[vk];
-    save();
+  if(a==='open'){
+    var w=wkEvent(mondayOf(todayS()));
+    if(w)openEdit(w.e.id,w.date);
+    else toast('本週還沒有「每週檢查」事件：在行事曆新增事件，分類選「每週檢查」，就能在裡面勾選');
   }
-  renderSide();sd.scrollTop=sc;
-  if(a==='open'&&PREF.wkx){var cd=sd.querySelector('.wkc'),hd=sd.querySelector('.sidehead');if(cd&&hd){var hb=hd.getBoundingClientRect().bottom,ct=cd.getBoundingClientRect().top;if(ct<hb+4||ct>sd.getBoundingClientRect().bottom-60)sd.scrollTop+=ct-hb-4}}
+}
+/* 事件編輯視窗裡的檢查項目（分類選「每週檢查」時顯示，勾選的是事件所在那一週） */
+function wkFormHtml(mon){
+  var d=S.wk.done[mon]||{},c=wkCount(mon);
+  var ms=function(x){var p=parseD(x);return (p.getMonth()+1)+'/'+p.getDate()};
+  var h='<div class="wkbox" data-mon="'+mon+'"><div class="wkfh"><b>每週檢查項目</b><span class="hint">'+ms(mon)+' – '+ms(addDays(mon,6))+'　已確認 '+c.n+'／'+c.t+'</span></div>';
+  S.wk.groups.forEach(function(g,gi){
+    var n=g.items.filter(function(i){return d[i.id]}).length,op=!PREF.wkc[g.id];
+    h+='<div class="wkg" data-wkf="grp" data-g="'+g.id+'"><span class="ar">'+(op?'▾':'▸')+'</span><span class="num">'+(CN[gi]||gi+1)+'</span><span class="gt">'+esc(g.title)+'</span><span class="hint">'+n+'／'+g.items.length+'</span></div>';
+    if(op){
+      if(g.sub)h+='<div class="wks">'+esc(g.sub)+'</div>';
+      g.items.forEach(function(i){h+='<div class="wki'+(d[i.id]?' d':'')+'" data-wkf="tog" data-id="'+i.id+'"><i class="cbx"></i><span>'+esc(i.text)+'</span></div>'});
+    }
+  });
+  return h+'</div>';
 }
 function openWk(fromList){
   dlg.classList.remove('wide');
@@ -1856,6 +1868,7 @@ function openForm(base,existing,occDate){
   '<div class="fr" id="f_d2r"><label class="l">結束日</label><input type="date" id="f_d2" value="'+(e.date2||'')+'"><span class="hint">連續多天才需要（選填）</span></div>'+
   '<div class="fr" id="f_tr"><label class="l">時間</label><input type="time" step="900" id="f_s" value="'+mm2s(e.start)+'"> – <input type="time" step="900" id="f_e" value="'+mm2s(e.end)+'"></div>'+
   '<div class="fr"><label class="l">分類</label>'+Object.keys(CATS).map(function(k){return '<label class="opt cat-'+k+'"><input type="radio" name="cat" value="'+k+'"'+(e.cat===k?' checked':'')+'>'+CATS[k]+'</label>'}).join('')+'</div>'+
+  '<div id="f_wk" class="wkf" style="display:none"></div>'+
   '<div class="fr"><label class="l">提醒</label><select id="f_r">'+[0,1,2,3,4].map(function(n){return '<option value="'+n+'"'+(e.remind===n?' selected':'')+'>'+(n?n+' 週前':'不提醒')+'</option>'}).join('')+'</select><span class="hint" id="f_rh"></span></div>'+
   '<div class="fr"><label class="l">Milestone</label><label class="sw"><input type="checkbox" id="f_sn"'+(e.since?' checked':'')+'> 在左側 Milestone 區顯示日期，以及已過／還有幾年幾月幾日</label></div>'+
   '<div class="fr"><label class="l">事件包</label><select id="f_pk"><option value="">（無）</option>'+S.packs.map(function(x){return '<option value="'+x.id+'"'+(e.pack===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'<option value="__new">＋ 新增事件包…</option></select></div>'+
@@ -1868,8 +1881,25 @@ function openForm(base,existing,occDate){
   '<div class="fr"><label class="l">備註</label><textarea id="f_n" rows="2" class="fl">'+esc(e.note||'')+'</textarea></div>'+
   '<div class="acts">'+(existing&&e.people&&e.people.length?'<button class="btn" id="f_star">記錄表現</button>':'')+(existing?(rep?'<button class="btn danger" id="f_del1">刪除這天</button><button class="btn danger" id="f_del">刪除全部</button>':'<button class="btn danger" id="f_del">刪除</button>'):'')+'<span class="sp"></span><button class="btn" id="f_x">取消</button><button class="btn pri" id="f_ok">儲存</button></div></div>';
   var q=function(s){return dlg.querySelector(s)};
+  var wkDraw=function(){
+    var box=q('#f_wk'),chk=dlg.querySelector('[name=cat]:checked');
+    if(!chk||chk.value!==WKCAT){box.style.display='none';box.innerHTML='';return}
+    var dt=(rep&&occDate)?occDate:(q('#f_d').value||todayS());
+    box.style.display='';box.innerHTML=wkFormHtml(mondayOf(dt));
+  };
+  q('.dl').addEventListener('click',function(ev){
+    var t=ev.target.closest('[data-wkf]');if(!t)return;
+    var bx=t.closest('.wkbox'),mon=bx.dataset.mon,sc=q('.dl').scrollTop;
+    if(t.dataset.wkf==='tog'){
+      var m=S.wk.done[mon]=S.wk.done[mon]||{},id=t.dataset.id;
+      if(m[id])delete m[id];else m[id]=1;
+      if(!Object.keys(m).length)delete S.wk.done[mon];
+      save();renderSide();
+    }else{PREF.wkc[t.dataset.g]=PREF.wkc[t.dataset.g]?0:1;savePref()}
+    wkDraw();q('.dl').scrollTop=sc;
+  });
   var sync=function(){
-    var rdn=dlg.querySelectorAll('[name=rd]:checked').length;q('#f_sn').disabled=!!rdn;if(rdn)q('#f_sn').checked=false;
+    var rdn=dlg.querySelectorAll('[name=rd]:checked').length;wkDraw();q('#f_sn').disabled=!!rdn;if(rdn)q('#f_sn').checked=false;
     q('#f_tr').style.display=q('#f_all').checked?'none':'';
     q('#f_d2r').style.display=(q('#f_all').checked&&!rep)?'':'none';
   };
