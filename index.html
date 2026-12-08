@@ -715,7 +715,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .ev.sel{outline:none;z-index:6}
 .ev.sel::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border:2px dashed var(--acc);background:rgba(14,114,196,.10);border-radius:inherit;pointer-events:none;z-index:4}
 
-/* 每週檢查表 */
+/* iGrow */
 .wk h3.tg{cursor:pointer;user-select:none}
 .wkn{display:flex;align-items:center;gap:4px;margin:2px 0 6px;font-size:12px}
 .wkn button{border:0;background:none;width:24px;height:24px;border-radius:6px;font-size:16px;color:#555;padding:0;flex:none}
@@ -744,7 +744,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .wkgb .num{color:var(--acc);width:20px;flex:none}
 .wkgb textarea{width:100%}
 
-/* 側欄：每週檢查只留一行摘要 */
+/* 側欄：iGrow只留一行摘要 */
 .wkc{padding:8px 6px 6px;border-radius:8px;cursor:pointer;margin-bottom:10px}
 .wkc:hover{background:#e7e7e7}
 .wkrow{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:6px}
@@ -758,7 +758,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .wkdl .wkq{width:20px;height:20px}
 .lk{flex:none;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
 
-/* 每週檢查：側欄就地展開／收起 */
+/* iGrow：側欄就地展開／收起 */
 .wkc{cursor:default;padding:6px 4px 6px;margin-bottom:10px}
 .wkc:hover{background:transparent}
 .wkrow{cursor:pointer;user-select:none;padding:2px 2px}
@@ -768,12 +768,12 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .wkrow:hover .t{color:var(--acc)}
 .wkc.open .wkbar{margin-bottom:8px}
 
-/* 迷你月曆固定在側欄最上面，下面的內容（提醒、事件包、每週檢查…）再捲動 */
+/* 迷你月曆固定在側欄最上面，下面的內容（提醒、事件包、iGrow…）再捲動 */
 .sidehead{position:sticky;top:-12px;z-index:6;margin:-12px -12px 6px;padding:12px 12px 2px;background:#f3f3f3;box-shadow:0 1px 0 #e1e1e1}
 .sidehead .sec{margin-bottom:6px}
 @media (max-height:640px){.sidehead{position:static;box-shadow:none}}
 
-/* 每週檢查：事件視窗裡的檢查項目、側欄的一行摘要 */
+/* iGrow：事件視窗裡的檢查項目、側欄的一行摘要 */
 .wkf{margin:0 0 10px}
 .wkbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fafafa;max-height:46vh;overflow:auto}
 .wkfh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px;font-size:13px}
@@ -830,7 +830,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.05-119';
+var APP_VERSION='2026.12.05-123';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -845,7 +845,7 @@ var ICONS={
   church:{n:'教會',svg:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M6.5 9h11"/></svg>'}
 };
 var catIcon=function(id){var c=S.cats.find(function(z){return z.id===id});return c&&ICONS[c.icon]?c.icon:''};
-var effIcon=function(o){return o?(o.icon==='none'?'':(ICONS[o.icon]?o.icon:catIcon(o.cat))):''};
+var effIcon=function(o){return o?catIcon(o.cat):''};
 var icoOf=function(o){var k=effIcon(o);return k?'<i class="ic" title="'+ICONS[k].n+'">'+ICONS[k].svg+'</i>':''};
 var CATS={};
 var WKCAT='wkcheck';
@@ -1151,7 +1151,7 @@ function pendingStar(){
 }
 var packOf=function(id){return (S.packs||[]).find(function(p){return p.id===id})};
 function evTag(o){
-  var pk=o.pack?packOf(o.pack):null,a=(o.who||[]).slice();
+  var pk=o.pack?packOf(o.pack):null,a=[];
   if(pk)a.push('【'+pk.name+'】');
   return a.length?'<span class="wh">'+esc(a.join('／'))+'</span>':'';
 }
@@ -1215,7 +1215,7 @@ function packTime(list){
   return by;
 }
 
-/* ---------- 每週檢查表（設計主管自我檢查） ---------- */
+/* ---------- iGrow（設計主管自我檢查） ---------- */
 var CN=['一','二','三','四','五','六','七','八','九','十'];
 function wkDefault(){
   var G=[
@@ -1230,12 +1230,12 @@ function wkDefault(){
 var WKV=null;
 function wkItems(){var a=[];S.wk.groups.forEach(function(g){g.items.forEach(function(i){a.push(i)})});return a}
 function wkCount(k){var d=S.wk.done[k]||{},its=wkItems();return {n:its.filter(function(i){return d[i.id]}).length,t:its.length}}
-/* 每週檢查：側欄只顯示「本週還有幾項未確認」；實際勾選在「每週檢查」分類的事件裡 */
+/* iGrow：側欄只顯示「本週還有幾項未確認」；實際勾選在「iGrow」分類的事件裡 */
 function wkCardHtml(){
   var cur=mondayOf(todayS()),c=wkCount(cur),left=c.t-c.n;
-  return '<div class="sec wkc" data-wk="open" title="打開本週的「每週檢查」事件"><div class="wkrow"><span class="t">每週檢查</span><span class="n'+(left?'':' ok')+'">'+(left?'還有 '+left+' 項未確認':'本週已全部確認')+'</span><button class="btn" data-wk="edit" title="編輯檢查項目" style="padding:2px 8px;font-size:12px">編輯</button></div></div>';
+  return '<div class="sec wkc" data-wk="open" title="打開本週的「iGrow」事件"><div class="wkrow"><span class="t">iGrow</span><span class="n'+(left?'':' ok')+'">'+(left?'還有 '+left+' 項未確認':'本週已全部確認')+'</span><button class="btn" data-wk="edit" title="編輯檢查項目" style="padding:2px 8px;font-size:12px">編輯</button></div></div>';
 }
-/* 找出某一週（週一日期）裡最早的「每週檢查」事件（含每週重複的） */
+/* 找出某一週（週一日期）裡最早的「iGrow」事件（含每週重複的） */
 function wkEvent(mon){
   var best=null;
   for(var i=0;i<7;i++){
@@ -1254,14 +1254,14 @@ function wkAct(el){
   if(a==='open'){
     var w=wkEvent(mondayOf(todayS()));
     if(w)openEdit(w.e.id,w.date);
-    else toast('本週還沒有「每週檢查」事件：在行事曆新增事件，分類選「每週檢查」，就能在裡面勾選');
+    else toast('本週還沒有「iGrow」事件：在行事曆新增事件，分類選「iGrow」，就能在裡面勾選');
   }
 }
-/* 事件編輯視窗裡的檢查項目（分類選「每週檢查」時顯示，勾選的是事件所在那一週） */
+/* 事件編輯視窗裡的檢查項目（分類選「iGrow」時顯示，勾選的是事件所在那一週） */
 function wkFormHtml(mon){
   var d=S.wk.done[mon]||{},c=wkCount(mon);
   var ms=function(x){var p=parseD(x);return (p.getMonth()+1)+'/'+p.getDate()};
-  var h='<div class="wkbox" data-mon="'+mon+'"><div class="wkfh"><b>每週檢查項目</b><span class="hint">'+ms(mon)+' – '+ms(addDays(mon,6))+'　已確認 '+c.n+'／'+c.t+'</span></div>';
+  var h='<div class="wkbox" data-mon="'+mon+'"><div class="wkfh"><b>iGrow 項目</b><span class="hint">'+ms(mon)+' – '+ms(addDays(mon,6))+'　已確認 '+c.n+'／'+c.t+'</span></div>';
   S.wk.groups.forEach(function(g,gi){
     var n=g.items.filter(function(i){return d[i.id]}).length,op=!PREF.wkc[g.id];
     h+='<div class="wkg" data-wkf="grp" data-g="'+g.id+'"><span class="ar">'+(op?'▾':'▸')+'</span><span class="num">'+(CN[gi]||gi+1)+'</span><span class="gt">'+esc(g.title)+'</span><span class="hint">'+n+'／'+g.items.length+'</span></div>';
@@ -1281,7 +1281,7 @@ function openWk(fromList){
     var ti=dlg.querySelector('#wk_t');if(ti)title=ti.value.trim();
   }
   function draw(){
-    dlg.innerHTML='<div class="dl"><h2>每週檢查表</h2><div class="fr"><label class="l">標題</label><input type="text" class="fl" id="wk_t" value="'+esc(title)+'"></div>'+
+    dlg.innerHTML='<div class="dl"><h2>iGrow</h2><div class="fr"><label class="l">標題</label><input type="text" class="fl" id="wk_t" value="'+esc(title)+'"></div>'+
       d.map(function(g,i){return '<div class="wkgb" data-wg="'+i+'"><div class="fr" style="margin-bottom:6px"><b class="num">'+(CN[i]||i+1)+'</b><input type="text" class="fl t" placeholder="主題" value="'+esc(g.title)+'"><button class="x" data-wdel="'+i+'" title="刪除這個主題">✕</button></div><input type="text" class="fl s" style="width:100%;margin-bottom:6px" placeholder="一句話說明（選填）" value="'+esc(g.sub||'')+'"><textarea class="l" rows="'+Math.max(3,g._lines.length+1)+'" placeholder="一行一個項目">'+esc(g._lines.join('\n'))+'</textarea></div>'}).join('')+
       '<div class="fr"><button class="btn" id="wk_add">＋ 新增主題</button><span class="hint" style="flex:1">一行一個項目。改字或刪除的項目，過去各週對它的勾選紀錄會一起消失。</span></div>'+
       '<div class="acts"><button class="btn" id="wk_x">取消</button><button class="btn pri" id="wk_ok">儲存</button></div></div>';
@@ -1304,7 +1304,7 @@ function openWk(fromList){
           return {id:a||uid(),text:t};
         })});
       });
-      S.wk.groups=gs;S.wk.title=title;save();dlg.close();renderSide();toast('已更新每週檢查表');
+      S.wk.groups=gs;S.wk.title=title;save();dlg.close();renderSide();toast('已更新iGrow');
     }
   };
   dlg.addEventListener('close',function h(){dlg.removeEventListener('close',h);dlg.onclick=function(e){if(e.target===dlg)dlg.close()}});
@@ -1870,19 +1870,19 @@ function openForm(base,existing,occDate){
   '<div class="fr"><label class="l">分類</label>'+Object.keys(CATS).map(function(k){return '<label class="opt cat-'+k+'"><input type="radio" name="cat" value="'+k+'"'+(e.cat===k?' checked':'')+'>'+CATS[k]+'</label>'}).join('')+'</div>'+
   '<div id="f_wk" class="wkf" style="display:none"></div>'+
   '<div class="fr"><label class="l">提醒</label><select id="f_r">'+[0,1,2,3,4].map(function(n){return '<option value="'+n+'"'+(e.remind===n?' selected':'')+'>'+(n?n+' 週前':'不提醒')+'</option>'}).join('')+'</select><span class="hint" id="f_rh"></span></div>'+
-  '<div class="fr"><label class="l">Milestone</label><label class="sw"><input type="checkbox" id="f_sn"'+(e.since?' checked':'')+'> 在左側 Milestone 區顯示日期，以及已過／還有幾年幾月幾日</label></div>'+
+  '<div class="fr fxo"><label class="l">Milestone</label><label class="sw"><input type="checkbox" id="f_sn"'+(e.since?' checked':'')+'> 在左側 Milestone 區顯示日期，以及已過／還有幾年幾月幾日</label></div>'+
   '<div class="fr"><label class="l">事件包</label><select id="f_pk"><option value="">（無）</option>'+S.packs.map(function(x){return '<option value="'+x.id+'"'+(e.pack===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'<option value="__new">＋ 新增事件包…</option></select></div>'+
-  '<div class="fr"><label class="l">小符號</label><label class="opt optic" style="--c:#9aa7b4"><input type="radio" name="ic" value=""'+(!effIcon(e)?' checked':'')+'>無</label>'+Object.keys(ICONS).map(function(k){return '<label class="opt optic" style="--c:#9aa7b4"><input type="radio" name="ic" value="'+k+'"'+(effIcon(e)===k?' checked':'')+'>'+ICONS[k].svg+ICONS[k].n+'</label>'}).join('')+'</div>'+
-  '<div class="fr"><label class="l">人員</label>'+WHO.map(function(w){return '<label class="opt pp" style="--c:#9aa7b4"><input type="checkbox" name="wh" value="'+w+'"'+((e.who||[]).indexOf(w)>=0?' checked':'')+'>'+w+'</label>'}).join('')+'</div>'+
-  (S.projects.length?'<div class="fr"><label class="l">專案</label><select id="f_pj"><option value="">（無）</option>'+S.projects.map(function(x){return '<option value="'+x.id+'"'+(e.proj===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></div>':'')+
+  (S.projects.length?'<div class="fr fxo"><label class="l">專案</label><select id="f_pj"><option value="">（無）</option>'+S.projects.map(function(x){return '<option value="'+x.id+'"'+(e.proj===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></div>':'')+
   '<div class="fr"><label class="l">每週重複</label>'+wds.map(function(w){return '<label class="wd"><input type="checkbox" name="rd" value="'+w+'"'+((e.rdays||[]).indexOf(w)>=0?' checked':'')+'>'+WD[w]+'</label>'}).join('')+'</div>'+
   '<div class="fr"><label class="l"></label><label style="font-size:13px"><input type="checkbox" id="f_rmc"'+(monsOf(e).length?' checked':'')+'> 只在特定月份重複</label></div>'+
   '<div class="fr" id="f_rmr"'+(monsOf(e).length?'':' hidden')+'><label class="l">月份</label><div class="mwrap">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){return '<label class="wd"><input type="checkbox" name="rm" value="'+m+'"'+(monsOf(e).indexOf(m)>=0?' checked':'')+'>'+m+'</label>'}).join('')+'</div></div>'+
-  '<div class="fr"><label class="l">備註</label><textarea id="f_n" rows="2" class="fl">'+esc(e.note||'')+'</textarea></div>'+
+  '<div class="fr fxo"><label class="l">備註</label><textarea id="f_n" rows="2" class="fl">'+esc(e.note||'')+'</textarea></div>'+
   '<div class="acts">'+(existing&&e.people&&e.people.length?'<button class="btn" id="f_star">記錄表現</button>':'')+(existing?(rep?'<button class="btn danger" id="f_del1">刪除這天</button><button class="btn danger" id="f_del">刪除全部</button>':'<button class="btn danger" id="f_del">刪除</button>'):'')+'<span class="sp"></span><button class="btn" id="f_x">取消</button><button class="btn pri" id="f_ok">儲存</button></div></div>';
   var q=function(s){return dlg.querySelector(s)};
   var wkDraw=function(){
     var box=q('#f_wk'),chk=dlg.querySelector('[name=cat]:checked');
+    var isW=!!chk&&chk.value===WKCAT;
+    dlg.querySelectorAll('.fxo').forEach(function(r){r.style.display=isW?'none':''});
     if(!chk||chk.value!==WKCAT){box.style.display='none';box.innerHTML='';return}
     var dt=(rep&&occDate)?occDate:(q('#f_d').value||todayS());
     box.style.display='';box.innerHTML=wkFormHtml(mondayOf(dt));
@@ -1903,7 +1903,7 @@ function openForm(base,existing,occDate){
     q('#f_tr').style.display=q('#f_all').checked?'none':'';
     q('#f_d2r').style.display=(q('#f_all').checked&&!rep)?'':'none';
   };
-  q('.dl').addEventListener('change',function(ev){if(ev.target.name==='cat'){q('#f_r').value=catRem(ev.target.value);var ik=catIcon(ev.target.value),ir=dlg.querySelector('[name=ic][value="'+ik+'"]');if(ir)ir.checked=true}sync()});
+  q('.dl').addEventListener('change',function(ev){if(ev.target.name==='cat'){q('#f_r').value=catRem(ev.target.value);}sync()});
   q('#f_pk').onchange=function(){
     if(this.value!=='__new')return;
     var nm=(prompt('事件包名稱（例：聖誕特會）')||'').trim();
@@ -1931,9 +1931,8 @@ function openForm(base,existing,occDate){
     var rd=[].slice.call(dlg.querySelectorAll('[name=rd]:checked')).map(function(x){return +x.value});
     var o=existing||{id:uid(),skip:[]};
     var sn=!rd.length&&q('#f_sn').checked,sd=sn&&o.since?!!o.sinceDone:false;
-    var wh=[].slice.call(dlg.querySelectorAll('[name=wh]:checked')).map(function(x){return x.value});
-    var wasDate=existing?existing.date:null;
-    Object.assign(o,{title:title,date:date,date2:(all&&!rd.length&&q('#f_d2').value>date)?q('#f_d2').value:'',allDay:all,start:s,end:en,cat:cat,remind:rem,rdays:rd,rm:[],mons:(rd.length&&q('#f_rmc').checked)?[].slice.call(document.querySelectorAll('input[name=rm]:checked')).map(function(x){return +x.value}):[],note:q('#f_n').value.trim(),ack:false,who:wh,proj:q('#f_pj')?q('#f_pj').value:(e.proj||''),since:sn,sinceDone:sd,pack:q('#f_pk').value,icon:(function(){var v=(dlg.querySelector('[name=ic]:checked')||{}).value||'';return v||(catIcon(cat)?'none':'')})()});
+        var wasDate=existing?existing.date:null;
+    Object.assign(o,{title:title,date:date,date2:(all&&!rd.length&&q('#f_d2').value>date)?q('#f_d2').value:'',allDay:all,start:s,end:en,cat:cat,remind:rem,rdays:rd,rm:[],mons:(rd.length&&q('#f_rmc').checked)?[].slice.call(document.querySelectorAll('input[name=rm]:checked')).map(function(x){return +x.value}):[],note:q('#f_n').value.trim(),ack:false,proj:q('#f_pj')?q('#f_pj').value:(e.proj||''),since:sn,sinceDone:sd,pack:q('#f_pk').value});
     if(!existing)S.events.push(o);
     save();dlg.close();
     /* 只有新增、或使用者真的改了日期才跳到那天；編輯重複事件（開始日很早）存檔時不亂跳 */
@@ -2187,7 +2186,7 @@ function openCats(){
     if(e.target===dlg){dlg.close();return}
     var x=e.target.closest('[data-cx]');
     if(x){
-      if(x.dataset.cx===WKCAT){toast('「每週檢查」是固定分類，不能刪除');return}
+      if(x.dataset.cx===WKCAT){toast('「iGrow」是固定分類，不能刪除');return}
       if(S.cats.length<=1){toast('至少要保留一個分類');return}
       var id=x.dataset.cx;S.cats=S.cats.filter(function(c){return c.id!==id});syncCats();var fb=S.cats[0].id;
       S.events.forEach(function(ev){if(ev.cat===id)ev.cat=fb});save();draw();return;
@@ -2429,7 +2428,8 @@ function ensure(){
   if(!S.tpls){var ch=S.cats.find(function(c){return c.name==='教會'});var cid=ch?ch.id:S.cats[0].id;
     S.tpls=[{id:'t1',name:'江子翠貝斯敬拜服事',keys:'江翠,江子翠,貝斯服事',start:360,end:840,cat:cid,icon:'church',remind:0,links:[{tpl:'t2',wd:4}]},{id:'t2',name:'固定敬拜練習',keys:'敬拜練習,練敬拜,練團',start:1170,end:1260,cat:cid,icon:'church',remind:0}]}
   (S.tpls||[]).forEach(function(t){if(t.id==='t1'&&t.links===undefined&&S.tpls.some(function(x){return x.id==='t2'}))t.links=[{tpl:'t2',wd:4}]});
-  if(!S.cats.some(function(c){return c.id===WKCAT}))S.cats.push({id:WKCAT,name:'每週檢查',color:'#e2d6f6'});
+  if(!S.cats.some(function(c){return c.id===WKCAT}))S.cats.push({id:WKCAT,name:'iGrow',color:'#e2d6f6'});
+  S.cats.forEach(function(c){if(c.id===WKCAT&&(c.name==='每週檢查'||c.name==='Design UP'))c.name='iGrow'});
   if(!S.wk||!Array.isArray(S.wk.groups))S.wk=wkDefault();
   S.wk.done=S.wk.done||{};
   S.people=S.people||[];S.projects=S.projects||[];S.stars=S.stars||[];S.reviews=S.reviews||{};S.sheets=S.sheets||{};
