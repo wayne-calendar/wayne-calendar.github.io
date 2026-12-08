@@ -862,7 +862,7 @@ dialog.xwide{width:min(1240px,calc(100vw - 20px))}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.05-130';
+var APP_VERSION='2026.12.05-131';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -1951,7 +1951,7 @@ function openForm(base,existing,occDate,full){
   dlg.classList.remove('wide');
   var wds=[1,2,3,4,5,6,0];
   dlg.innerHTML='<div class="dl"><h2>'+(existing?'編輯事件':'新增事件')+'</h2>'+
-  '<div class="fr"><label class="l">標題</label><textarea class="fl" id="f_t" rows="1" style="resize:vertical;min-height:34px;font:inherit" placeholder="例如：林口貝斯服事（Shift+Enter 可換行）">'+esc(e.title)+'</textarea></div>'+
+  '<div class="fr"><label class="l">標題</label><textarea class="fl" id="f_t" rows="1" style="resize:none;overflow:hidden;min-height:34px;max-height:50vh;line-height:1.45;font:inherit" placeholder="例如：林口貝斯服事（Shift+Enter 可換行）">'+esc(e.title)+'</textarea></div>'+
   '<div class="fr"><label class="l">'+(rep?'開始日':'日期')+'</label><input type="date" id="f_d" value="'+e.date+'"><label class="opt" style="--c:#ccd"><input type="checkbox" id="f_all"'+(e.allDay?' checked':'')+'>全天</label></div>'+
   '<div class="fr" id="f_d2r"><label class="l">結束日</label><input type="date" id="f_d2" value="'+(e.date2||'')+'"><span class="hint">連續多天才需要（選填）</span></div>'+
   '<div class="fr" id="f_tr"><label class="l">時間</label><input type="time" step="900" id="f_s" value="'+mm2s(e.start)+'"> – <input type="time" step="900" id="f_e" value="'+mm2s(e.end)+'"></div>'+
@@ -1971,8 +1971,8 @@ function openForm(base,existing,occDate,full){
     var box=q('#f_wk'),chk=dlg.querySelector('[name=cat]:checked');
     var isW=!!chk&&isCk(chk.value);
     var ft=q('#f_t');
-    if(isW){if(ft.dataset.prev===undefined)ft.dataset.prev=ft.value;ft.value=ckName(chk.value);ft.readOnly=true;ft.title='標題跟著分類名稱'}
-    else if(ft.dataset.prev!==undefined){ft.value=ft.dataset.prev;delete ft.dataset.prev;ft.readOnly=false;ft.title=''}
+    if(isW){if(ft.dataset.prev===undefined)ft.dataset.prev=ft.value;ft.value=ckName(chk.value);ft.readOnly=true;ft.title='標題跟著分類名稱';ft.dispatchEvent(new Event('input'))}
+    else if(ft.dataset.prev!==undefined){ft.value=ft.dataset.prev;delete ft.dataset.prev;ft.readOnly=false;ft.title='';ft.dispatchEvent(new Event('input'))}
     dlg.querySelectorAll('.fxo').forEach(function(r){r.style.display=isW?'none':''});
     if(!chk||!isCk(chk.value)){box.style.display='none';box.innerHTML='';return}
     var dt=(rep&&occDate)?occDate:(q('#f_d').value||todayS());
@@ -2022,6 +2022,9 @@ function openForm(base,existing,occDate,full){
   };
   dlg.onkeydown=function(ev){var t=ev.target.tagName;if(ev.key==='Enter'&&!ev.isComposing&&(t!=='TEXTAREA'||ev.target.id==='f_t')&&t!=='BUTTON'&&!ev.shiftKey){var ok=q('#f_ok');if(ok){ev.preventDefault();ok.click()}}};
   dlg.showModal();
+  var fitT=function(){var t=q('#f_t');if(!t)return;t.style.height='auto';var mh=Math.round(innerHeight*0.5),h=Math.max(34,t.scrollHeight+2);t.style.height=Math.min(h,mh)+'px';t.style.overflowY=h>mh?'auto':'hidden'};
+  q('#f_t').addEventListener('input',fitT);fitT();
+  setTimeout(fitT,60);
   if(!existing)q('#f_t').focus();
 }
 $('#btnNew').onclick=function(){openForm({date:V.start<=todayS()&&todayS()<=addDays(V.start,V.n-1)?todayS():V.start},null)};
