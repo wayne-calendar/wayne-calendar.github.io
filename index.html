@@ -818,6 +818,18 @@ dialog.xwide{width:min(1240px,calc(100vw - 20px))}
 .wkc .wkrow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wkc .wkrow .n{flex:none;white-space:nowrap;margin:0}
 .wkc .wkrow .btn{flex:none;padding:2px 8px;font-size:12px}
+
+/* 打勾後在右邊顯示是週幾打的（很淡的小字） */
+.wki>span:not(.wkday){flex:1;min-width:0}
+.wki .wkday{flex:none;margin-left:auto;font-size:11px;line-height:1.9;color:var(--acc);white-space:nowrap}
+.wki.d span.wkday{text-decoration:none;color:var(--acc)}
+
+/* 全天列：事件是格線上的橫條，可以跨多天 */
+#ads{align-items:start}
+.ad{min-height:22px;padding:0;display:block}
+.chip{position:relative;z-index:1;margin:2px 2px 0 2px;align-self:start}
+.chip.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
+.chip.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
 </style>
 </head>
 <body>
@@ -862,7 +874,7 @@ dialog.xwide{width:min(1240px,calc(100vw - 20px))}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2026.12.05-131';
+var APP_VERSION='2026.12.05-133';
 var T0=360,T1=1380;
 /* 每小時高度不等：6、7 點與晚上（18 點起）比較矮，上午／下午（8–17 點）正常 */
 var HW={6:.7,7:.7,18:.7,19:.7,20:.7,21:.7,22:.7},UNIT=44,UCAP=44,YO=[];
@@ -1062,10 +1074,32 @@ function renderHead(){
     return '<div class="dh'+(d===t?' tod':'')+(holOf(d)?' hd2':'')+((w===0||w===6)?' we':'')+((w===1&&i>0)?' wk':'')+'"><span class="d">'+(p.getDate()===1?(p.getMonth()+1)+'/':'')+p.getDate()+'</span><span>週'+WD[w]+'</span>'+(holOf(d)?'<span class="hol">'+esc(holOf(d))+'</span>':'')+'</div>';
   }).join('')+'<div class="cwh" id="cwh" title="左右拖曳調整日欄寬度，雙擊還原自動"></div>';
   $('#ads').style.gridTemplateColumns=colsTpl();$('#ads').style.width=colsW();
-  $('#ads').innerHTML=visDates().map(function(d,i){
-    return '<div class="ad'+((parseD(d).getDay()===1&&i>0)?' wk':'')+'">'+occ(d).filter(function(o){return o.e.allDay}).map(function(o){
-      return '<div class="chip cat-'+o.e.cat+'" data-id="'+o.e.id+'" data-date="'+d+'">'+esc(o.e.title)+'</div>';
-    }).join('')+'</div>';
+  /* 全天列：連續多天（有「結束日」）的事件畫成一條橫跨的長條；其餘每天一格 */
+  var vd=visDates(),spans=[],cur={};
+  vd.forEach(function(d,i){
+    occ(d).filter(function(o){return o.e.allDay}).forEach(function(o){
+      var e=o.e,multi=e.date2&&e.date2>e.date,sp=multi?cur[e.id]:null;
+      if(sp&&sp.i1===i-1){sp.i1=i}
+      else{sp={e:e,i0:i,i1:i,date:d};spans.push(sp);if(multi)cur[e.id]=sp}
+    });
+  });
+  spans.forEach(function(sp){
+    sp.cl=!!(sp.e.date2&&sp.e.date<vd[sp.i0]);   /* 從前面就開始（被畫面左邊切掉） */
+    sp.cr=!!(sp.e.date2&&sp.e.date2>vd[sp.i1]);  /* 還會繼續（被畫面右邊切掉） */
+  });
+  spans.sort(function(x,y){return x.i0-y.i0||(y.i1-y.i0)-(x.i1-x.i0)});
+  var lanes=[];
+  spans.forEach(function(sp){
+    var k=lanes.findIndex(function(end){return end<sp.i0});
+    if(k<0){k=lanes.length;lanes.push(-1)}
+    lanes[k]=sp.i1;sp.lane=k;
+  });
+  var L=Math.max(1,lanes.length);
+  $('#ads').style.gridTemplateRows='repeat('+L+',auto)';
+  $('#ads').innerHTML=vd.map(function(d,i){
+    return '<div class="ad'+((parseD(d).getDay()===1&&i>0)?' wk':'')+'" data-date="'+d+'" title="連點兩下新增全天事件" style="grid-column:'+(i+1)+';grid-row:1/span '+L+'"></div>';
+  }).join('')+spans.map(function(sp){
+    return '<div class="chip cat-'+sp.e.cat+(sp.cl?' cl':'')+(sp.cr?' cr':'')+'" data-id="'+sp.e.id+'" data-date="'+sp.date+'" style="grid-column:'+(sp.i0+1)+'/'+(sp.i1+2)+';grid-row:'+(sp.lane+1)+'">'+esc(sp.e.title)+'</div>';
   }).join('');
 }
 function layoutDay(items){
@@ -1324,7 +1358,7 @@ function openWkEvent(ev,date){
     if(t){
       if(t.dataset.wkf==='tog'){
         var m=ck.done[mon]=ck.done[mon]||{},id=t.dataset.id;
-        if(m[id])delete m[id];else m[id]=1;
+        if(m[id])delete m[id];else m[id]=todayS(); /* 記下是哪一天打勾的（舊資料的 1 表示沒有記錄） */
         if(!Object.keys(m).length)delete ck.done[mon];
         save();renderSide();
       }
@@ -1344,7 +1378,11 @@ function wkFormHtml(mon,ck){
   ck.groups.forEach(function(g,gi){
     var n=g.items.filter(function(i){return d[i.id]}).length;
     h+='<div class="wkcol"><div class="wkg"><span class="num">'+(CN[gi]||gi+1)+'</span><span class="gt">'+esc(g.title)+'</span><span class="hint">'+n+'／'+g.items.length+'</span></div>'+(g.sub?'<div class="wks">'+esc(g.sub)+'</div>':'');
-    g.items.forEach(function(i){h+='<div class="wki'+(d[i.id]?' d':'')+'" data-wkf="tog" data-id="'+i.id+'"><i class="cbx"></i><span>'+esc(i.text)+'</span></div>'});
+    g.items.forEach(function(i){
+      var v=d[i.id],wd='';
+      if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)){var inW=v>=mon&&v<=addDays(mon,6);wd='<span class="wkday">'+(inW?'':ms(v)+' ')+'週'+WD[parseD(v).getDay()]+'</span>'}
+      h+='<div class="wki'+(v?' d':'')+'" data-wkf="tog" data-id="'+i.id+'"><i class="cbx"></i><span>'+esc(i.text)+'</span>'+wd+'</div>';
+    });
     h+='</div>';
   });
   if(!wkItems(ck).length)h+='<div class="wkhint" style="grid-column:1/-1">還沒有檢查項目：到左邊側欄這一行的「編輯」新增。</div>';
@@ -1581,6 +1619,11 @@ function flash(id){
     if(el){el.scrollIntoView({block:'center'});el.animate([{outline:'3px solid #0e72c4'},{outline:'3px solid transparent'}],{duration:1200});}
   },30);
 }
+$('#ads').addEventListener('dblclick',function(e){
+  if(e.target.closest('.chip'))return;
+  var c=e.target.closest('.ad');if(!c||!c.dataset.date)return;
+  openForm({date:c.dataset.date,allDay:true},null);
+});
 $('#ads').addEventListener('click',function(e){
   var c=e.target.closest('.chip');if(c&&!c.classList.contains('editing'))tapEvent(c.dataset.id,c.dataset.date);
 });
